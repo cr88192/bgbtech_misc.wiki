@@ -1,0 +1,10 @@
+Welcome to the bgbtech_misc wiki!
+
+Mostly still familiarizing myself with all this.
+
+BTIC1H Codec:
+* [[BTIC1H]]
+** Intended as a reasonably low-complexity codec for fast encode/decode.
+** It isn't intended for the best possible bitrate or image quality.
+*** It was originally mostly intended for incremental video streaming from ARM-based robot controllers.
+*** However, the design seems to also work passably for screen-capture and other things.
