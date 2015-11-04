@@ -213,6 +213,8 @@ Hr(3): Header Mode
 
 === VLC ===
 
+VLC coding for runs will follow a pattern:
+
  Run Length A(1) (Prefix, Range, Extra):
  257-264,   3- 10, 0
  265-268,  11- 18, 1
