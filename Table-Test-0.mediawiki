@@ -133,6 +133,16 @@ These cases will be called SVLCA and SVLCB.
 
 
 
+== Arithmetic Coder ==
+
+To be filled in more once it stabilizes.
+
+Basically, it uses a bit-at-a-time encoder, with a variable context size.
+
+The context basically consists of the last N preceding bits, which is used as an index into a probabilities table. After encoding each bit, the context is shifted 1 bit and the encoded bit is added to the LSB (or MSB).
+
+This context is masked by the context-size, namely ((1<<n)-1), when accessing the model weights.
+
 === Range and Weights ===
 
 Logically, there will be several values in use:
