@@ -131,3 +131,35 @@ Some values and arguments may have the sign folded into the LSB:
 
 These cases will be called SVLCA and SVLCB.
 
+
+
+=== Range and Weights ===
+
+Logically, there will be several values in use:
+* min: Lower bound of the coder range
+* max: Upper bound of the coder range
+* range=max-min: Difference between the lower and upper bounds
+* val: Encoded value stream
+
+An 8-bit weight value will be used.
+
+A division bound will be calculated from the weight as:
+* bound=(range>>8)*weight.
+* Values above this point (rval > dval) will correspond to a logical 1 bit
+** min=bound+1;
+** weight=weight-(w>>5);
+* Values less than or equal to this value will be interpreted as 0
+** max=bound;
+** weight=weight+((256-w)>>5);
+
+
+Normalization happens when the high 8 bits of min and max become equal.
+
+For encoding:
+* Write the high 8 bits to the output;
+** WriteByte(min>>24);
+* min=(min<<8); max=(max<<8)|255;
+
+For decoding:
+* min=(min<<8); max=(max<<8)|255;
+* val=(val<<8)|ReadByte();
