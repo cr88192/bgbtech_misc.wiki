@@ -40,12 +40,15 @@ If the preset dictionary flag is set, the header is followed by an Adler32 check
 === Compact Form Header ===
 
 * 0x8M
+* 0xBM
 ** Only contains a method number, and is a single byte.
 ** Does not contain a checksum.
 ** Default Window Sizes:
 *** 32kB for Deflate
 *** 64kB for Deflate64
 *** 1MB for BTLZA / BTLZH
+* These are only recognized in cases where the Mod31 check fails.
+** 0x8M and 0xBM may be used, with 0xBM used when 0x8M would pass the Mod31 check.
 
 == Coded Stream ==
 
