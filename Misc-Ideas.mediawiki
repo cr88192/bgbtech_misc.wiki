@@ -1,7 +1,11 @@
-Possible stand alone archiver for BTLZH.
+== BTLZHZIP ==
+
+Possible stand alone stream compressor for BTLZH.
+* Would serve a similar purpose and have a similar interface to GZIP or XZ.
+
 
 Possibility A:
-* Reuse GZIP format.
+* Reuse GZIP format, but with BTLZH payload.
 
 Possibility B:
 * Use BTIC CTLV or BTLV2
