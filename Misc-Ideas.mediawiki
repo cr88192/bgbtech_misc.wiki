@@ -1,0 +1,22 @@
+Possible stand alone archiver for BTLZH.
+
+Possibility A:
+* Reuse GZIP format.
+
+Possibility B:
+* Use BTIC CTLV or BTLV2
+* Compressed buffer would consist of a number of compressed segments, each encoded independently.
+** Segment size will be specified in a header, but is likely measured in MB for normal files.
+** Likely, the segment size will be between 1x and 4x the size of the sliding window.
+
+FOURCC("BTLZ")
+* params:WORD
+** Indicates which optional parameters are present.
+* segSize:BYTE
+** log2 of segment size.
+* winSize:BYTE
+** log2 of window size.
+
+Segment:
+* Each will consist of a Context-Dependent Data marker, which in turn holds compressed data in Zlib format.
+* Either Deflate or BTLZH or BTLZA may be used.
