@@ -94,12 +94,12 @@ Example (4:2:0 YUV output from RGBx input):
             cr1=rgb0[4]; cg1=rgb0[5]; cb1=rgb0[6];
             cr2=rgb1[0]; cg2=rgb1[1]; cb2=rgb1[2];
             cr3=rgb1[4]; cg3=rgb1[5]; cb3=rgb1[6];
- 
+
             cr=(cr0+cr3)>>1; cg=(cg0+cg3)>>1; cb=(cb0+cb3)>>1;
             cy0=((cg0<<2)+3*cr0+cb0+4)>>3;    cy1=((cg1<<2)+3*cr1+cb1+4)>>3;
             cy2=((cg2<<2)+3*cr2+cb2+4)>>3;    cy3=((cg3<<2)+3*cr3+cb3+4)>>3;
             cu=((2*cb-cr-cg)>>2)+128;        cv=((2*cr-cb-cg)>>2)+128;
- 
+
             pxy2[0]=cy0;    pxy2[1]=cy1;    pxy2[4]=cy2;    pxy2[5]=cy3;
             l0=(cy0<cy3)?cy0:cy3;    l1=(cy1<cy2)?cy1:cy2;
             l2=(cy0>cy3)?cy0:cy3;    l3=(cy1>cy2)?cy1:cy2;
@@ -136,6 +136,16 @@ However, such a color transform is a bit more expensive.
 * Or, hell, calculate YUV for all 4 pixels and then average the U and V values.
 ** "Aint nobody got time for that!"
 
+Potentially, alternate color-spaces or cheaper approximations may be used:
+* RCT:
+** Y=(R+2*G+B)>>2
+** U=(B-G)
+** V=(R-G)
+* Approx YUV:
+** Y=(R+2*G+B)>>2
+** U=((B-Y)>>1)+128
+** V=((R-Y)>>1)+128
+
 
 ==== Single Pass CMY Filter ====
 
@@ -166,6 +176,7 @@ Simple Partitions:
 * Feed bitmask through a lookup table to get partition number.
 ** May need to precompute LUT to map each bitmask to its closest partition.
 * The block encoding step would use the partition number to know which axis to use when encoding each pixel.
+* Alternatively, UV may be used to select an appropriate partition.
 
 
 ==== Triple Pass Filter ====
