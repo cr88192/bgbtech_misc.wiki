@@ -1,9 +1,10 @@
 Basic Idea:
 * Hybrid of BTLZH and LZ4 like designs.
-* Will use 3 Huff tables: T, L, and D.
+* Will use 4 Huff tables: T, L, D, and S.
 ** R: Run Tag Table
 ** L: Literal Bytes
 ** D: Distance/VLI table.
+** S: Special
 ** These tables will be 8-bit.
 
 Run Tag (Byte):
@@ -15,6 +16,18 @@ Run Tag (Byte):
 ** R=7 or L=31 will be escape to a longer length.
 *** Will use Distance/VLI coding.
 
+Run Layout:
+* Rt=RunTag
+* if(Rt==0)
+** Et=DistVLI
+** if(Et==0)EOB
+* Rl=(Rt.R==7)?DistVLI:R;
+* Literal*Rl
+* if(Rt.L!=0)
+** Ll=(Rt.L==31)?DistVLI:Rt.L;
+** Ld=DistVLI;
+** LzRun(Ll, Ld)
+
 
 Bitstream Tags (3 bits):
 * 0=End Of Stream
@@ -24,7 +37,7 @@ Bitstream Tags (3 bits):
 
 === Distance/VLI ===
 
- 16-bit Range:
+ 16-bit Range (Prefix, Value Range, Extra Bits):
  00-0F  0000..000F  0
  10-17  0010..001F  1
  18-1F  0020..003F  2
@@ -61,6 +74,9 @@ Bitstream Tags (3 bits):
 === Huffman Table Headers ===
 
 Will use a Deflate-like representation:
+* Hr(4): Reserved, 0
+* Ht(4): Table Mask, Indicates which tables are updated.
+** 1=R, 2=L, 4=D, 8=S
 * Hc(5): Number of lengths
 * Hcl(Hc*3): Lengths for Huffman Table
 *** Encoded in the following order:
