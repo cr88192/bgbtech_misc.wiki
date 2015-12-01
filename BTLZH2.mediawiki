@@ -1,0 +1,51 @@
+Basic Idea:
+* Hybrid of BTLZH and LZ4 like designs.
+* Will use 3 Huff tables: T, L, and D.
+** T: Tag Table
+** L: Literal Bytes
+** D: Distance/VLI table.
+
+Tag (Byte):
+* RRRL-LLLL
+** R=Raw bytes
+** L=LZ Length
+** Both fields will be 0 if nothing is coded for them.
+** 0x00 will be either an EOB or an Escape code.
+** R=7 or L=31 will be escape to a longer length.
+*** Will use Distance/VLI coding.
+
+
+Distance/VLI
+
+ 16-bit Range:
+ 00-0F  0000..000F  0
+ 10-17  0010..001F  1
+ 18-1F  0020..003F  2
+ 20-27  0040..007F  3
+ 28-2F  0080..00FF  4
+ 30-37  0100..01FF  5
+ 38-3F  0200..03FF  6
+ 40-47  0400..07FF  7
+ 48-4F  0800..0FFF  8
+ 50-57  1000..1FFF  9
+ 58-5F  2000..3FFF  10
+ 60-67  4000..7FFF  11
+ 68-6F  8000..FFFF  12
+
+ 32-bit Range
+ 70-77  00010000..0001FFFF  13
+ 78-7F  00020000..0003FFFF  14
+ 80-87  00040000..0007FFFF  15
+ 88-8F  00080000..000FFFFF  16
+ 90-97  00100000..001FFFFF  17
+ 98-9F  00200000..003FFFFF  18
+ A0-A7  00400000..007FFFFF  19
+ A8-AF  00800000..00FFFFFF  20
+ B0-B7  01000000..01FFFFFF  21
+ B8-BF  02000000..03FFFFFF  22
+ C0-C7  04000000..07FFFFFF  23
+ C8-CF  08000000..0FFFFFFF  24
+ D0-D7  10000000..1FFFFFFF  25
+ D8-DF  20000000..3FFFFFFF  26
+ E0-E7  40000000..7FFFFFFF  27
+ E8-EF  80000000..FFFFFFFF  28
