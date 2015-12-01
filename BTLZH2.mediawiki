@@ -1,11 +1,12 @@
 Basic Idea:
 * Hybrid of BTLZH and LZ4 like designs.
 * Will use 3 Huff tables: T, L, and D.
-** T: Tag Table
+** R: Run Tag Table
 ** L: Literal Bytes
 ** D: Distance/VLI table.
+** These tables will be 8-bit.
 
-Tag (Byte):
+Run Tag (Byte):
 * RRRL-LLLL
 ** R=Raw bytes
 ** L=LZ Length
@@ -15,7 +16,13 @@ Tag (Byte):
 *** Will use Distance/VLI coding.
 
 
-Distance/VLI
+Bitstream Tags (3 bits):
+* 0=End Of Stream
+* 1=Store
+* 2=Huffman Table
+* 3=Coded Data
+
+=== Distance/VLI ===
 
  16-bit Range:
  00-0F  0000..000F  0
@@ -49,3 +56,19 @@ Distance/VLI
  D8-DF  20000000..3FFFFFFF  26
  E0-E7  40000000..7FFFFFFF  27
  E8-EF  80000000..FFFFFFFF  28
+
+
+=== Huffman Table Headers ===
+
+Will use a Deflate-like representation:
+* Hc(5): Number of lengths
+* Hcl(Hc*3): Lengths for Huffman Table
+*** Encoded in the following order:
+**** 16, 17, 18, 19, 0, 8,7, 9,6, 10,5, 11,4, 12,3, 13,2, 14,1, 15, 20, 21, 22, 23, ...
+
+This is followed by the table's symbol lengths, which are encoded as such:
+* 0-15: Code Length
+* 16: Rc(2), Repeat prior code length 3-7 times.
+* 17: Zc(3), Code length of 0 for 3 to 10 times.
+* 18: Zc(7), Code length of 0 for 11 to 138 times.
+* 19: Uc(1), Increment/Decrement prior length, 1=+1, 0=-1.
