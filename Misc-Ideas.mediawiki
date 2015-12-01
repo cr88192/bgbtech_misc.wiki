@@ -24,3 +24,5 @@ FOURCC("BTLZ")
 Segment:
 * Each will consist of a Context-Dependent Data marker, which in turn holds compressed data in Zlib format.
 * Either Deflate or BTLZH or BTLZA may be used.
+
+Possible: [[BTLZH2]]
