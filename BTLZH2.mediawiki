@@ -17,16 +17,19 @@ Run Tag (Byte):
 *** Will use Distance/VLI coding.
 
 Run Layout:
-* Rt=RunTag
-* if(Rt==0)
+* Lt=RunTag
+* if(Lt==0)
 ** Et=DistVLI
 ** if(Et==0)EOB
-* Rl=(Rt.R==7)?DistVLI:R;
+* Rl=(Lt.R==7)?DistVLI:R;
 * Literal*Rl
 * if(Rt.L!=0)
-** Ll=(Rt.L==31)?DistVLI:Rt.L;
+** Ll=(Lt.L==31)?DistVLI:Lt.L;
 ** Ld=DistVLI;
+** if(Ll==0)Ll=LastLl
+** if(Ld==0)Ld=LastLd
 ** LzRun(Ll, Ld)
+** LastLl=Ll, LastLd=Ld
 
 The literal bytes for a run are emitted prior to processing the LZ run.
 
@@ -42,8 +45,8 @@ Bitstream Tags (3 bits):
 * 3=LZ Encoded Data
 
 Store:
-* 13 bits, L (Length)
-* L*8: Literal byte values.
+* 13 bits, Rl (Length)
+* Rl*8: Literal byte values.
 
 
 === Distance/VLI ===
