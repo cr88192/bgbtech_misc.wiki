@@ -15,9 +15,10 @@ BTIC1x Codecs:
 *** However, the design seems to also work passably for screen-capture and other things.
 
 Compression:
-* [[BTLZA]]
+* [[BTLZA]] / BTLZH
 ** An extended form of Deflate supporting larger windows and matches.
 ** It is a backwards-compatible binary superset of Deflate.
 ** It was intended as a compromise between Deflate and LZMA.
 *** Speed closer to Deflate, but compression closer to LZMA.
-*** Thus far mostly used in Huffman only mode.
+*** Thus far mostly used in Huffman only mode (BTLZH).
+*** Conceptually, which term is used depends on whether or not AC is used.
