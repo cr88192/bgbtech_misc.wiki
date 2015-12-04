@@ -45,7 +45,10 @@ Bitstream Tags (3 bits):
 * 3=LZ Encoded Data
 
 Store:
-* 13 bits, Rl (Length)
+* 1 bit: 0=12 bit length, 1=20 bit length
+* 12/20 bits, Rl (Length)
+* if 20 bit length
+** 0..7 bits, pad to byte alignment.
 * Rl*8: Literal byte values.
 
 
