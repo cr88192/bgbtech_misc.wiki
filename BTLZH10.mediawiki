@@ -65,6 +65,8 @@ May only be interpreted as a compact mode header if the Mod31 check fails.
 Blocks will be tagged using a 1-bit final-block indicator followed by a 2 bit block-type ID.
 Bits will be read from bytes starting from the LSB.
 
+If the final-block bit is set, then this is the final block in this bitstream. Otherwise, more blocks will follow after this block.
+
 Block Types will use a 2-bit ID:
 * 0: Stored Data
 * 1: Fixed Table
