@@ -2,6 +2,9 @@ Attempt to specify the BTLZH 1.0 bitstream.
 
 BTLZH 1.0 is a subset of BTLZA, which will be considered as "effectively frozen".
 
+The BTLZH bitstream is a superset of the Deflate bitstream, and thus decoders for BTLZH are effectively backwards-compatible with Deflate and Deflate64.
+
+
 Notes:
 * BTLZH 1.0 will be limited to a 1MB sliding window.
 * A decoder should be able to handle a window this big.
@@ -17,8 +20,7 @@ In cases where a Zlib header is expected by the format, a Faux Zlib Header will 
 ** M=Method
 *** 8=Deflate
 *** 9=Deflate64
-*** A=BTLZA / BTLZH
-*** B=[[BGB_MTFRice|MTFRice]]
+*** A=BTLZH
 * FF=Flags and Check
 ** 0bLLDCCCCC
 *** LL=Level, 0=Fastest, 3=Best Compression
