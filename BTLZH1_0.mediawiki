@@ -85,6 +85,8 @@ If in Deflate64 Mode, the blocks will be nearly identical, but with a few slight
 * Symbol 285 will have 16 extra bits.
 ** It will encode a value from 3 to 65538.
 
+In BTLZH Mode, the Deflate block types will be encoded the same as in Deflate64.
+
 
 ==== Stored Data ====
 
@@ -119,12 +121,16 @@ In this mode, the Huffman table will used fixed code-lengths.
 * 256-279: 7 bits
 * 280-287: 8 bits
 
+The block header is followed by LZ coded block data.
+
 
 ==== Fixed Huffman Table 2 ====
 
 Similar to the normal Fixed Huffman Table, except that a table-ID is given:
 * Hl(3): TableID, Literal (TableID_Lit)
 * Hd(2): TableID, Distance (TableID_Dist)
+
+The block header is followed by LZ coded block data.
 
 
 TableID, Literal:
@@ -180,6 +186,8 @@ This is followed by the literal and distance tables, which are encoded as such:
 * 18: Zc(7), Code length of 0 for 11 to 138 times.
 * 19: Uc(1), Increment/Decrement prior length, 1=+1, 0=-1 (BTLZH Specific)
 
+The block header is followed by LZ coded block data.
+
 
 ==== Dynamic Huffman Table 2 ====
 
@@ -191,6 +199,9 @@ Similar to the normal Dynamic Huffman Table, except for a few sizes and similar:
 ** Hcl(Hc*3): Header symbol code lengths
 
 The Huffman table will be encoded equivalently to the Dynamic Huffman Table block.
+
+The block header is followed by LZ coded block data.
+
 
 === VLC ===
 
@@ -264,15 +275,25 @@ The type of length table used will depend on the block type.
  332/333,   129-  256, 6
 
 
-== LZ Compression ==
+== LZ Coded Block Data ==
+
+Will consist of a mix of encoded LZ77 runs and literal bytes. A block of coded data will be terminated by an End Of Block marker.
 
 Symbol Ranges
 * 0-255: Literal Byte Values
 * 256: End Of Block
 * 257-285: LZ Runs (Deflate and BTLZH Modes)
-* 286-317: LZ Runs (BTLZH)
-* 318-333: Extended Runs
+* 286-317: LZ Runs (BTLZH Blocks Only)
+* 318-333: Extended Runs (BTLZH Blocks Only)
 ** 1: Prior Length and Distance
 ** 2: Prior Length, Distance Follows
 ** 3: Prior Distance, Length Follows
 * 334-383: Unused/Invalid
+
+
+Note that the distance may be less than the length, in which case, a repeating pattern is generated. The decoded pattern is to behave as-if the decoder works by copying individual bytes.
+
+Say, if we encode:
+* A, B, (L=6, D=2)
+The Resulting pattern is:
+* A, B, A, B, A, B, A, B
