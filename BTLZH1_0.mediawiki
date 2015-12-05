@@ -213,9 +213,9 @@ Symbol Ranges
 * 257-285: LZ Runs (Deflate and BTLZH Modes)
 * 286-317: LZ Runs (BTLZH Blocks Only)
 * 318-333: Extended Runs (BTLZH Blocks Only)
-** 1: Prior Length and Distance
-** 2: Prior Length, Distance Follows
-** 3: Prior Distance, Length Follows
+** 1: Reuse Prior Length and Distance
+** 2: Reuse Prior Length, New Distance Follows
+** 3: Prior Prior Distance, New Length Follows (As a literal encoding a length).
 * 334-383: Unused/Invalid
 
 
@@ -292,6 +292,7 @@ Distances will be coded as:
  34/35, 131073-262144, 16
  ...
 
+
 Likewise for extended runs:
  Extended Runs
  318-321,     1-    4, 0
@@ -301,3 +302,6 @@ Likewise for extended runs:
  328/329,    33-   64, 4
  330/331,    65-  128, 5
  332/333,   129-  256, 6
+
+Extended runs treat the Variable-Length value as an opcode for a command.
+In this format, only 1-3 are valid.
