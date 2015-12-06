@@ -1,0 +1,47 @@
+Thoughts for a new VFS.
+
+== ExPak2 ==
+
+ExPak2 will be a compressed VFS.
+
+It will exist in terms of 256 byte storage blocks.
+Data will be compressed in terms of larger "logical blocks", which will each be stored in terms of a number of a span of consecutive storage blocks.
+
+ struct ExPak2_Header_s {
+ EIGHTCC magic;               //'ExPack20'
+ ExPak2_FileStorage root;    //root directory
+ ExPak2_FileStorage bitmap;  //block allocation bitmap
+ };
+ 
+ struct ExPak2_FileStorage_s {
+ u32 blkAddr;    //32, block address in 256 byte blocks (1TB)
+ u32 blkCSize;   //36, size of compressed block
+ u32 lSize;      //40, logical file size (4GB)
+ u16 nlblocks;   //44, number of logical blocks in file
+ byte lblksz;    //46, logical block-size (log2)
+ byte method;    //47, compression method
+ }
+
+If nlblocks is 0, the file is represented as a single compressed block.
+Otherwise, this gives the number of logical blocks in the file, and the data holds a compressed index instead. The file is represented as a number of BlockSpan entries.
+
+ struct ExPak2_BlockSpan_s {
+ u32 blkAddr;    //0, block address in 512 byte blocks (2TB)
+ u32 blkCSizeM;  //4, low 24=size of compressed block, high 8=method
+ };
+
+
+
+The root directory will consist of a number of DirEnt structures.
+
+ struct ExPak2_DirEnt_s {
+ char name[64];             // 0, file or directory name (up to 64 chars)
+ ExPak2_FileStorage file;   //64, file data
+ u32 dirNext;               //80, next in directory
+ u32 dirFirst;              //84, first in child directory (directories)
+ u32 dirParent;             //88, parent directory entry
+ u32 flags;                 //92, file flags
+ u32 access;                //96, access mode
+ u32 mtime;                 //100, modified time
+ u32 pad[6];
+ };
