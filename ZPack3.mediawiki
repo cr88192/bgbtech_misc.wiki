@@ -14,7 +14,7 @@ Data will be compressed in terms of larger "logical blocks", which will each be 
  EIGHTCC magic;               //'ZPACK300'
  ZPack3_FileStorage root;     //root directory
  };
- 
+
  struct ZPack3_FileStorage_s {
  u32 blkAddr;    //0, block address in device blocks
  u32 blkCSize;   //4, size of compressed block
