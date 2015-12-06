@@ -8,13 +8,14 @@ It will exist in terms of 256 byte device blocks.
 
 Data will be compressed in terms of larger "logical blocks", which will each be stored in terms of a number of a span of consecutive device blocks. By default, logical blocks will be 256kB (for BTLZH), or 64kB for Deflate.
 
-
+Image Header:
  struct ZPack3_Header_s {
  byte unused[4096];           //4kB of unused space.
  EIGHTCC magic;               //'ZPACK300'
  ZPack3_FileStorage root;     //root directory
  };
 
+File Storage defines a stored block of data:
  struct ZPack3_FileStorage_s {
  u32 blkAddr;    //0, block address in device blocks
  u32 blkCSize;   //4, size of compressed block
@@ -49,10 +50,10 @@ The root directory will consist of a number of DirEnt entries:
  ZPack3_FileStorage file;   // 64, file data
  u32 dirNext;               // 80, next in current directory
  u32 dirFirst;              // 84, first in child directory (directories)
- u32 dirParent;             // 88, parent directory entry (identifies current directory)
+ u32 dirParent;             // 88, parent directory entry (id for current directory)
  u32 flags;                 // 92, file flags
  u32 access;                // 96, access mode
- u32 mtime;                 //100, modified time
+ s32 mtime;                 //100, modified time
  u32 syncVerId;             //104, synchronization version ID
  u32 pad[5];
  };
@@ -66,3 +67,5 @@ Access Mode:
 
 mtime:
  bits 0..17: Time in units of 330ms
+ bits 18..31: Days from the date of volume creation.
+
