@@ -30,8 +30,13 @@ Types:
 ** Integers will exist as a subtype of Number, an Integer type value may only hold integers.
 * Variant: Meta type meaning any type may appear.
 ** A variant value may not assume a specific type follows.
+* Const: Meta type meaning a constant value.
+** A const value will only be sent once, and will be retained in a template.
+** Creating a new object based on the template will retain any const values.
 
-If an Object is created using a template, only its field values will be encoded. All fields will be transmitted, and using the respective types. Numbers will be represented as raw VLIs, whereas strings, symbols, and other types will generally use a Command Tag.
+If an Object is created using a template, only its field values will be encoded. All non-const fields will be transmitted, and using the respective types. Numbers will be represented as raw VLIs, whereas strings, symbols, and other types will generally use a Command Tag.
+
+The layout of an object will not be part of its type per-se, so a field declared using an object may hold any type of object.
 
 Command Tag:
 * 00..1F: Symbol from MTF
@@ -54,7 +59,10 @@ Command Tag:
 ** Hint when generating a template that it should allow a free-form value here.
 * 84: SVLI Integer
 * 85: SVLI Number
-*
+* 86: Following value is Const.
+* 87: Large String
+** Large String. The string data is prefixed with the number of characters in the string.
+** This may be required for any string >= 256 bytes.
 * 88: Array of Bytes
 * 89: Array of Integers
 * 8A: Array of Numbers
@@ -67,7 +75,11 @@ UTFLZ:
 * 80..BF: Passed Through if part of a codepoint (or if LZ not used).
 ** Otherwise: Interpreted as a Length for an LZ match.
 ** Followed by match distance (VLI).
-* C0..F7: Pass Through
+* C0..F7: Pass Through (Interpret as UTF-8 codepoint).
+* FC XX: Escape coded byte
+* Consider M-UTF-8 character encoding:
+** U+0000 may be encoded with a 2 byte sequence.
+** Non-BMP characters are encoded using surrogate pairs.
 
 VLI:
 * 00..7F: 0..127
@@ -90,3 +102,4 @@ SVLI (Real) Number:
 ** 3: -Inf
 ** 4: +Inf
 * The value will be interpreted as the base scaled by by 2^exp.
+
