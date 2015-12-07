@@ -1,0 +1,73 @@
+Binary Serialization for JSON-like Object Graphs.
+
+Goals:
+* Binary Serialize JSON-like objects.
+* Compact encoding.
+* Supports (optional) entropy coding.
+
+Concepts:
+* MTF List of Symbols
+** A finite number of symbols will be remembered.
+* MTF of Strings
+* MTF List of Object Templates
+** These will define the layout of an object.
+** Will be invoked followed by the members to create a new instance of an object.
+** Creating a new Raw object will typically add its layout to the templates list.
+** Generally, templates will assume members to have a specific type.
+
+Types:
+* Object: A collection of key/value pairs.
+* Symbol: A string representing a member name.
+** Remembered via a MTF table, will be forgotten past a certain point.
+* String: An arbitrary string.
+** Will exist as transient data, may be recalled from a sliding dictionary.
+** Use of a sliding dictionary is optional.
+* Number: Will represent either an integer or floating-point constant.
+** Integers will exist as a subtype of Number, an Integer type value may only hold integers.
+
+Commands:
+* 00..1F: Symbol from MTF
+* 20..3F: String from MTF
+* 40..5F: Object From Template
+* 60..67: Short Symbol (1-8 chars)
+** Followed by character bytes (UTF-8)
+* 68..6F: Short String (1-8 chars)
+** Followed by character bytes (UTF-8)
+* 70..77: Define Object (1-7 fields)
+* 78..7F: Small Integer (0, -1, 1, -2, 2, -3, 3, -4)
+* 80: Free Form Symbol
+* 81: Free Form String
+** UTFLZ
+* 82: Start of Free Form Object
+* 83: End of Free Form Object
+* 84: SVLI Integer
+* 85: SVLI Number
+
+UTFLZ:
+* 00: End Of String
+* 01..7F: Pass Through
+* 80..BF: Passed Through if part of a codepoint (or if LZ not used).
+** Otherwise: Interpreted as a Length for an LZ match.
+** Followed by match distance (VLI).
+* C0..F7: Pass Through
+
+VLI:
+* 00..7F: 0..127
+* 80..BF: 128..16383
+* C0..DF: 16384..2M
+* ...
+
+SVLI:
+* Sign Folded VLI, 0, -1, 1, -2, 2, -3, 3, ...
+
+SVLI Number:
+* Consists of a pair of SVLIs
+* First gives the base number.
+* Second gives the exponent.
+* For normal numbers, the base is non-zero.
+* A zero base is special, with the Exponent giving a special value:
+* 0: 0.0
+* 1: -NaN
+* 2: +NaN
+* 3: -Inf
++ 4: +Inf
