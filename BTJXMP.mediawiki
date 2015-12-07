@@ -4,6 +4,10 @@ Goals:
 * Binary Serialize JSON-like objects.
 * Compact encoding.
 * Supports (optional) entropy coding.
+** May be stored and transmitted as one of:
+*** Raw bytes
+*** Bytes compressed with an external LZ compressor
+*** Compressed with Huffman or similar.
 
 Concepts:
 * MTF List of Symbols
@@ -24,8 +28,12 @@ Types:
 ** Use of a sliding dictionary is optional.
 * Number: Will represent either an integer or floating-point constant.
 ** Integers will exist as a subtype of Number, an Integer type value may only hold integers.
+* Variant: Meta type meaning any type may appear.
+** A variant value may not assume a specific type follows.
 
-Commands:
+If an Object is created using a template, only its field values will be encoded. All fields will be transmitted, and using the respective types. Numbers will be represented as raw VLIs, whereas strings, symbols, and other types will generally use a Command Tag.
+
+Command Tag:
 * 00..1F: Symbol from MTF
 * 20..3F: String from MTF
 * 40..5F: Object From Template
@@ -38,10 +46,20 @@ Commands:
 * 80: Free Form Symbol
 * 81: Free Form String
 ** UTFLZ
-* 82: Start of Free Form Object
-* 83: End of Free Form Object
+* 82: Free Form Object
+** Followed by VLI giving field count, followed by fields.
+** Each field is given by a symbol followed by a value.
+** Type is inferred from the type of value given.
+* 83: Following value is Variant
+** Hint when generating a template that it should allow a free-form value here.
 * 84: SVLI Integer
 * 85: SVLI Number
+*
+* 88: Array of Bytes
+* 89: Array of Integers
+* 8A: Array of Numbers
+* 8B: Array of Variants
+** Each array is followed by a VLI giving the length of the array, then followed by data members.
 
 UTFLZ:
 * 00: End Of String
@@ -60,14 +78,15 @@ VLI:
 SVLI:
 * Sign Folded VLI, 0, -1, 1, -2, 2, -3, 3, ...
 
-SVLI Number:
+SVLI (Real) Number:
 * Consists of a pair of SVLIs
 * First gives the base number.
 * Second gives the exponent.
 * For normal numbers, the base is non-zero.
 * A zero base is special, with the Exponent giving a special value:
-* 0: 0.0
-* 1: -NaN
-* 2: +NaN
-* 3: -Inf
-+ 4: +Inf
+** 0: 0.0
+** 1: -NaN
+** 2: +NaN
+** 3: -Inf
+** 4: +Inf
+* The value will be interpreted as the base scaled by by 2^exp.
