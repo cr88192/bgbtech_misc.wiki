@@ -38,6 +38,9 @@ If an Object is created using a template, only its field values will be encoded.
 
 The layout of an object will not be part of its type per-se, so a field declared using an object may hold any type of object.
 
+Consider limiting symbols and short strings to 256 characters. It is invalid to declare a short string longer than this.
+
+
 Command Tag:
 * 00..1F: Symbol from MTF
 * 20..3F: String from MTF
@@ -50,7 +53,7 @@ Command Tag:
 * 78..7F: Small Integer (0, -1, 1, -2, 2, -3, 3, -4)
 * 80: Free Form Symbol
 * 81: Free Form String
-** UTFLZ
+** Encoded as M-UTF-8 or UTFLZ
 * 82: Free Form Object
 ** Followed by VLI giving field count, followed by fields.
 ** Each field is given by a symbol followed by a value.
@@ -60,6 +63,7 @@ Command Tag:
 * 84: SVLI Integer
 * 85: SVLI Number
 * 86: Following value is Const.
+** In an object, all objects based on this template will include this member as a constant.
 * 87: Large String
 ** Large String. The string data is prefixed with the number of characters in the string.
 ** This may be required for any string >= 256 bytes.
@@ -68,6 +72,10 @@ Command Tag:
 * 8A: Array of Numbers
 * 8B: Array of Variants
 ** Each array is followed by a VLI giving the length of the array, then followed by data members.
+* 8C: null
+* 8D: true
+* 8E: false
+* 8F: undefined
 
 UTFLZ:
 * 00: End Of String
@@ -103,3 +111,8 @@ SVLI (Real) Number:
 ** 4: +Inf
 * The value will be interpreted as the base scaled by by 2^exp.
 
+
+Huffman Tables:
+* T: Command Tags
+* V: VLI
+* B: Characters and Bytes
