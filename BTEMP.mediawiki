@@ -6,6 +6,7 @@ It is intended mostly for LAN use.
 === Structure ===
 
 Messages begin with a sync marker, generally with either a TWOCC or FOURCC tag following.
+If a message has a sync marker followed by a context-dependent marker, data will be compressed and in (Faux)Zlib format.
 
 * 'PING', Ping
 ** Optional Data, used to probe for hosts.
