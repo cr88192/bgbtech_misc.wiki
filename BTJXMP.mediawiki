@@ -54,7 +54,8 @@ Command Tag:
 * A1: Free Form String
 ** Encoded as M-UTF-8 or UTFLZ
 ** Encoded as a VLI length followed by character bytes.
-** The
+** The length will be in terms of total number of (decoded) character bytes.
+** A UTFLZ string will be decoded, and decoding will stop when the requisite number of bytes have been seen.
 * A2: Free Form Object
 ** Followed by VLI giving field count, followed by fields.
 ** Each field is given by a symbol followed by a value.
@@ -78,7 +79,7 @@ Command Tag:
 
 
 UTFLZ:
-* 00: End of String
+* 00: Reserved
 * 01..7F: Pass Through
 * 80..BF: Passed Through if part of a codepoint (or if LZ not used).
 ** Otherwise: Interpreted as a Length for an LZ match.
