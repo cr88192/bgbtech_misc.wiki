@@ -38,47 +38,46 @@ If an Object is created using a template, only its field values will be encoded.
 
 The layout of an object will not be part of its type per-se, so a field declared using an object may hold any type of object.
 
-Consider limiting symbols and short strings to 256 characters. It is invalid to declare a short string longer than this.
-
 
 Command Tag:
 * 00..1F: Symbol from MTF
 * 20..3F: String from MTF
-* 40..5F: Object From Template
-* 60..67: Short Symbol (1-8 chars)
+* 40..5F: Object From Template MTF
+* 60..7F: Small Integer (-16..15)
+* 80..87: Short Symbol (1-8 chars)
 ** Followed by character bytes (UTF-8)
-* 68..6F: Short String (1-8 chars)
+* 88..8F: Short String (1-8 chars)
 ** Followed by character bytes (UTF-8)
-* 70..77: Define Object (1-7 fields)
-* 78..7F: Small Integer (0, -1, 1, -2, 2, -3, 3, -4)
-* 80: Free Form Symbol
-* 81: Free Form String
+* 90..97: Define Object (1-7 fields)
+* 98..9F: -
+* A0: Free Form Symbol
+* A1: Free Form String
 ** Encoded as M-UTF-8 or UTFLZ
-* 82: Free Form Object
+** Encoded as a VLI length followed by character bytes.
+* A2: Free Form Object
 ** Followed by VLI giving field count, followed by fields.
 ** Each field is given by a symbol followed by a value.
 ** Type is inferred from the type of value given.
-* 83: Following value is Variant
+* A3: -
+* A4: SVLI Integer
+* A5: SVLI Number
+* A6: Following value is Variant
 ** Hint when generating a template that it should allow a free-form value here.
-* 84: SVLI Integer
-* 85: SVLI Number
-* 86: Following value is Const.
+* A7: Following value is Const.
 ** In an object, all objects based on this template will include this member as a constant.
-* 87: Large String
-** Large String. The string data is prefixed with the number of characters in the string.
-** This may be required for any string >= 256 bytes.
-* 88: Array of Bytes
-* 89: Array of Integers
-* 8A: Array of Numbers
-* 8B: Array of Variants
+* A8: Array of Bytes
+* A9: Array of Integers
+* AA: Array of Numbers
+* AB: Array of Objects or Variants
 ** Each array is followed by a VLI giving the length of the array, then followed by data members.
-* 8C: null
-* 8D: true
-* 8E: false
-* 8F: undefined
+* AC: null
+* AD: true
+* AE: false
+* AF: undefined
+
 
 UTFLZ:
-* 00: End Of String
+* 00: Reserved
 * 01..7F: Pass Through
 * 80..BF: Passed Through if part of a codepoint (or if LZ not used).
 ** Otherwise: Interpreted as a Length for an LZ match.
