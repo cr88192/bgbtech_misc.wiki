@@ -186,7 +186,7 @@ A few blocks will use Hilbert Order:
   8  9 10 11
  12 13 14 15
  Becomes: 0, 1, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 6, 2, 3
- 
+
  2x2:
  0 1
  2 3
@@ -525,20 +525,16 @@ Metablock is the block representation used internally by the codec.
 It represents an intermediate step between the internal bitstream Encode/Decode process, and the Input/Output framebuffer.
 
 
- Reserve 256 bits.
- 
+Reserve 256 bits.
+
  A:  Y, U, V, D, Pa,Pb,Pc,Pd,  x, x, x, x,  x, x, x, x,
      y, y, y, y,  y, y, y, y,  a, a, a, a,  a, a, a, a
- 
  B:  Y, U, V, 0,  M,Dy,Pc,Pd, Du,Dv,Qe,Qf, Qa,Qb,Qc,Qd,
      y, y, y, y,  y, y, y, y,  a, a, a, a,  a, a, a, a
- 
  C:  Y, U, V, 0,  M, D,Pn, x, Y1,U1,V1,d1, Qa,Qb,Qc,Qd,
     Y2,U2,V2,D2, Y3,U3,V3,D3,  a, a, a, a,  a, a, a, a  
- 
  D:  Y, U, V, 0,  M, D,Pn, x, U0,U1,U2,U3, V0,V1,V2,V2,
     Y0,Y1,Y2,Y3, Y4,Y5,Y6,Y7, Y8,Y9,Ya,Yb, Yc,Yd,Ye,Yf
- 
  E:  Y, U, V, 0,  M,Dy,Pc,Pd, Du,Dv,Qe,Qf, Qa,Qb,Qc,Qd,
     Sa,Sb,Sc,Sd, Ta,Tb,Tc,Td,  a, a, a, a,  a, a, a, a
 
@@ -571,14 +567,11 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
   M==5: 2x2x1bpp (B)
     Pb=Diff
     Pc=Pixel Bits
- 
   M==6: 4x4x3bpp (YUVD, B)
     Pb=Diff
     Qe/Qf/Qa/Qb/Qc/Qd=Pixel Bits
-    
   M==7: YUV 4:2:0 (D)
     Y0..Y15 (16..31), U0..U3 (8..11), V0..V3 (12..15)
-  
   M==8: 2x1x2bpp (B)
   M==9: 1x2x2bpp (B)
     Pb=Diff
@@ -588,7 +581,6 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
   M==11: 2x4x2bpp (B)
     Pb=Diff
     Pc/Pd=Pixel Bits
- 
   M==12: 4x2x2bpp (YUVDyuv, B)
   M==13: 2x4x2bpp
     Pc/Pd=Pixel Bits
@@ -619,10 +611,9 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
     Pd=Pixel Bits (V, 2x2x2)
 
 
- Alpha Block
+Alpha Block
  A,D,Pe,Pf, Pa,Pb,Pc,Pd
  A,0,D, M,  Pa,Pb,Pc,Pd
- 
  A=(A0+A1) SHR 1
  D=A1-A0
 
