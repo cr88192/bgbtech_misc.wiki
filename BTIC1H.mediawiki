@@ -47,14 +47,14 @@ Bitstream will be encoded in MSB first order.
 AdRice:
 * Will have a unary prefix (Q) of zero or more 1 bits, terminated by a 0 bit.
 * This will be followed by a k bit suffix (j).
-** Value=(Q<<k)|j;
+** Value=(Q SHL k)|j;
 * Q will adjust k:
-** 0: if(k>0)k=k-1;
+** 0: if(k GT 0)k=k-1;
 ** 1: k is unchanged.
 ** 2+: k=k+log2(Q).
 
 Here, AdRice contexts will start with an initial Rk value of 2 unless otherwise specified.
-Rk will have a maximum value of 16, and a minimum value of 0.
+Rk will have a maximum value of 15, and a minimum value of 0.
 
 Signed Rice values (AdSRice) will have the sign folded into the LSB (0, -1, 1, -2, 2, ...).
 
@@ -64,23 +64,23 @@ Signed Rice values (AdSRice) will have the sign folded into the LSB (0, -1, 1, -
 Colorspaces:
 * YCbCr, with sample-points ranging from 0 to 255.
 * Alternate:
-** Y=(2*G+B+R)>>2
-** U=((B-Y)>>1)+128
-** V=((R-Y)>>1)+128
-** B'=Y+((U-128)<<1)
-** R'=Y+((V-128)<<1)
-** G'=(4*Y-B-R)>>1
+** Y=(2*G+B+R) SHR 2
+** U=((B-Y) SHR 1)+128
+** V=((R-Y) SHR 1)+128
+** B'=Y+((U-128) SHL 1)
+** R'=Y+((V-128) SHL 1)
+** G'=(4*Y-B-R) SHR 1
 
 
 Color-points are represented mostly as YUVD, YUV encoding the center color, and D the difference between the brightest and darkest colors along the Y axis:
-* Ya=Y-(D>>1), Yb=Yb+D
+* Ya=Y-(D SHR 1), Yb=Yb+D
 * ColorA=(Ya, U, V)
 * ColorB=(Yb, U, V)
 
 Secondary color points could encode a full set of YUV deltas:
-* Ya=Y-(Dy>>1), Yb=Yb+Dy
-* Ua=U-(Du>>1), Ub=Ub+Du
-* Va=V-(Dv>>1), Vb=Vb+Dv
+* Ya=Y-(Dy SHR 1), Yb=Yb+Dy
+* Ua=U-(Du SHR 1), Ub=Ub+Du
+* Va=V-(Dv SHR 1), Vb=Vb+Dv
 * ColorA=(Ya, Ua, Va)
 * ColorB=(Yb, Ub, Vb)
 
@@ -125,9 +125,9 @@ Delta Color:
 * Deltas will be sign-folded, so good old: 0, -1, 1, -2, 2, ... sequence.
 
 Absolute Color:
-* AbsYUV: AdRice coded YUV
-* AbsYUVD: AdRice coded YUVD
-* AbsYUVDyuv: AdRice coded YUVDyuv
+* AbsYUV: AdSRice coded YUV
+* AbsYUVD: AdSRice coded YUVD
+* AbsYUVDyuv: AdSRice coded YUVDyuv
 * Absolute colors YUV will be stored as a signed value relative to 128.
 * Absolute D, and Dyuv values will be stored as a signed value relative to 0.
 
@@ -175,6 +175,7 @@ A 3bpp case will also exist:
 * 7=ColorB
 
 The 4x4x3 block type will require 48 bits for pixel data.
+* PixelBlock4x4x3_UV2x2: grid of 4x4x3 pixels + 2x 2x2, 96 bits
 * PixelBlock4x4x3_UV4x4: grid of 4x4x3 pixels + 2x 4x4, 112 bits
 
 
@@ -184,39 +185,44 @@ A few blocks will use Hilbert Order:
   4  5  6  7
   8  9 10 11
  12 13 14 15
- -> 0, 1, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 6, 2, 3
+ Becomes: 0, 1, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 6, 2, 3
  
  2x2:
  0 1
  2 3
- -> 0 2 3 1
+ Becomes: 0 2 3 1
 
 
 === Initial State ===
 
 Most Rice k factors will be per-variable (with initial values):
-*  Rk(CmdRIdx)=2 (Command Indices)
-*  Rk(CmdAbs)=4 (Absolute Commands)
-*  Rk(CmdCnt)=2 (RunCount)
-*  Rk(ParmXY)=2 (X/Y Offset)
-*  Rk(ParmVar)=2 (Parameter Variable)
-*  Rk(ParmVal)=2 (Parameter Value)
-*  Rk(ParmIx)=2 (Parameter Value-Count, Index)
-*  Rk(DeltaY)=2 (Delta Y)
-*  Rk(DeltaUV)=2 (Delta U and V)
-*  Rk(DeltaDy)=2 (Delta D and Dy)
-*  Rk(DeltaDuv)=2 (Delta Du and Dv)
-*  Rk(AbsY)=5 (Absolute Y)
-*  Rk(AbsUV)=5 (Absolute U and V)
-*  Rk(AbsDy)=5 (Absolute D and Dy)
-*  Rk(AbsDuv)=5 (Absolute Du and Dv)
-*  Rk(QfY)=3 (Quantization Factor, Y)
-*  Rk(QfUV)=3 (Quantization Factor, UV)
-*  Rk(QfDy)=3 (Quantization Factor, Dy)
-*  Rk(QfDuv)=3 (Quantization Factor, Duv)
+*  AdRice,Rk(CmdRIdx)=2 (Command Indices)
+*  AdRice,Rk(CmdAbs)=4 (Absolute Commands)
+*  AdRice,Rk(CmdCnt)=2 (RunCount)
+*  AdRice,Rk(MaskIdx)=2 (Mask Index)
+*  AdSRice,Rk(ParmXY)=2 (X/Y Offset)
+*  AdSRice,Rk(ParmVar)=2 (Parameter Variable, Feature ID)
+*  AdSRice,Rk(ParmVal)=2 (Parameter Value)
+*  Ad*Rice,Rk(ParmIx)=2 (Parameter Value-Count, Index)
+*  AdSRice,Rk(DeltaY)=2 (Delta Y)
+*  AdSRice,Rk(DeltaUV)=2 (Delta U and V)
+*  AdSRice,Rk(DeltaDy)=2 (Delta D and Dy)
+*  AdSRice,Rk(DeltaDuv)=2 (Delta Du and Dv)
+*  AdSRice,Rk(AbsY)=5 (Absolute Y)
+*  AdSRice,Rk(AbsUV)=5 (Absolute U and V)
+*  AdSRice,Rk(AbsDy)=5 (Absolute D and Dy)
+*  AdSRice,Rk(AbsDuv)=5 (Absolute Du and Dv)
+*  AdSRice,Rk(QfY)=3 (Quantization Factor, Y)
+*  AdSRice,Rk(QfUV)=3 (Quantization Factor, UV)
+*  AdSRice,Rk(QfDy)=3 (Quantization Factor, Dy)
+*  AdSRice,Rk(QfDuv)=3 (Quantization Factor, Duv)
 
 Initial color values will be 0.
 Initial Qf values will be 1.
+
+ParmIx: AdSRice for ParmIndex, AdRice for ParmCount.
+
+The command table will start with its contents initially undefined.
 
 
 === Commands ===
@@ -224,15 +230,20 @@ Initial Qf values will be 1.
 C(XX), expresses a logical command number in Hex:
 * CmdRIdx encoded as AdRice
 ** 0: Followed by CmdAbs, which encodes an absolute command number.
-** 1..16: Repeat a prior command (encodes RIdx 0..15).
+** 1..256: Repeat a prior command (encodes RIdx 0..255).
 
-The RIdx is an index into a 16-entry rotating table of commands:
+The RIdx is an index into a 256-entry rotating table of commands:
 * RIdx=0: Use command at index 0, table is unchanged.
-* RIdx=1..15: Use command at entry RIdx, Swap entries RIdx and RIdx-1.
+* RIdx=1..255: Use command at entry RIdx, Swap entries RIdx and RIdx-1.
 
 CmdAbs:
 * Table rotates back 1 place, command added to front of table.
 * Initial contents of the table are undefined and may not be used.
+* If the command exists at a prior location in the table, a hole is created.
+** The hole remains present, but it is invalid and may not be referenced.
+** Because of holes, commands may fall off the end of the table.
+** Swapping a value into a hole is undefined.
+** If a hole falls off the end of the table, it disappears.
 
 RunCount will be AdRice, with 0 as a reserved value.
 
@@ -324,9 +335,14 @@ Commands:
 
 * C(23), Var, Val
 ** Set Parameter (Signed Integer)
-* C(24), Var, IxB, Cnt, Val[Cnt]
+* C(24), Var, IxB, ParmCount, Val[ParmCount]
 ** Set Parameter (Signed Int Vector)
+* C(25), Reserved
 
+* C(26), FlagID
+** Enable Feature Flag
+* C(27), FlagID
+** Disable Feature Flag
 
 * C(28) RunCount, (DeltaYUVD, Pixblock2x2)*RunCount
 * C(29) RunCount, (DeltaYUVDyuv, Pixblock2x2)*RunCount
@@ -368,6 +384,60 @@ Commands:
 * C(36) RunCount, PixelBlock4x4x3_UV2x2*RunCount
 ** Separately interpolated YUV.
 ** YUVDyuv only.
+
+
+=== Parameters and Feature Flags ===
+
+ParmVar and FlagID:
+* Values greater than 0 are optional / hints.
+** An unknown value here is ignored.
+* Values less than 0 indicate features which change the bitstream.
+** An unrecognized value here will abort decoding.
+
+FlagID(-1): Enable DeltaYUV, DeltaYUVD, and DeltaYUVDyuv update masks.
+* If enabled, a mask update may precede color-point delta updates.
+** Enabling the mask initially sets all components active.
+** It is no-op if already enabled.
+** This mask indicates which of the encoded components are encoded.
+
+FlagID(-2): Enable AbsYUV, AbsYUVD, and AbsYUVDyuv update masks.
+* Basically the same, but applies to Abs events.
+** Will share the same mask table state as Delta events.
+** However, it will have its own mask state.
+
+
+=== Component Update Mask ===
+
+DeltaYUV, DeltaYUVD, and DeltaYUVDyuv update masks.
+* If enabled, may also apply to AbsYUV, AbsYUVD, and AbsYUVDyuv.
+* Does not apply to DeltaY, DeltaUV, AbsY, or AbsUV.
+
+Enables or disables which components are updated in Delta or Abs events.
+
+A disabled component is treated as 0 for Delta, and thus remains unchanged when a color-point is updated.
+For an Abs event, the prior component value is unchanged.
+
+
+The mask is encoded as an AdRice value:
+* 0, Reuses the current mask value.
+* 1..256: Pull a value from the mask table (Index of 0 to 255).
+
+The mask table works similar to that for Command Codes.
+* If an index is greater than 1, it is swapped with the prior index.
+* Initial table state is values counting down from 255 to 0.
+** Unlike the command-table, there are no absolute masks or holes.
+
+The mask values are laid out as 'xvuD-VUYs'
+* s: Sticky
+** 0=Mask only applies for this color-point.
+** 1=Mask replaces the currently active mask value.
+* YUV: Indicates whether each component is enabled.
+* D: Applies to both the D and Dy components.
+* uv: Applies to Du and Dv
+** 0=Component is Disabled
+** 1=Component is Enabled
+* x: Reserved, currently must be 1.
+
 
 
 === Alpha Channel ===
@@ -471,7 +541,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
  
  E:  Y, U, V, 0,  M,Dy,Pc,Pd, Du,Dv,Qe,Qf, Qa,Qb,Qc,Qd,
     Sa,Sb,Sc,Sd, Ta,Tb,Tc,Td,  a, a, a, a,  a, a, a, a
- 
+
  Y,U,V,D: YUV and Diff (Primary Color, 0)
  Dy/D, Du, Dv: YUV differential values.
  Yn,Un,Vn,Dn: YUV and Diff (Secondary Color n)
@@ -483,7 +553,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
  Pn: Partition Number
  x/y: reserved, MBZ
  a,a,a,a: alpha block
- 
+
  d!=0: 4x4x2bpp (A)
  d==0: Flat or Special
   M==0: Flat
@@ -497,7 +567,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
   M==4: Skip+Translate
     Pc=Y Offset
     Pd=X Offset
- 
+
   M==5: 2x2x1bpp (B)
     Pb=Diff
     Pc=Pixel Bits
@@ -513,7 +583,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
   M==9: 1x2x2bpp (B)
     Pb=Diff
     Pc=Pixel Bits
- 
+
   M==10: 4x2x2bpp (B)
   M==11: 2x4x2bpp (B)
     Pb=Diff
@@ -526,7 +596,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
     Qa/Qb/Qc/Qd=Pixel Bits
   M==15: 4x4x3bpp (YUVDyuv, B)
     Qa/Qb/Qc/Qd/Qe/Qf=Pixel Bits
-  
+
   M==16: 4x4x2bpp (YUVDx2, C)
     Pn=1(Horz), 2(Vert)
     Qa/Qb/Qc/Qd=Pixel Bits
@@ -534,7 +604,7 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
     Qa/Qb/Qc/Qd=Pixel Bits
   M==18: 2x2x2bpp (Gradient, B)
   M==19: 2x2x2bpp (YUVDyuv, B)
-  
+
   M==20: 4x4x2bpp 4:2:0 (YUVDyuv, B/E)
     Qa/Qb/Qc/Qd=Pixel Bits (Y, 4x4x2)
     Qe=Pixel Bits (U, 2x2x2)
@@ -547,15 +617,15 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
     Qe/Qf/Qa/Qb/Qc/Qd=Pixel Bits (Y, 4x4x3)
     Pc=Pixel Bits (U, 2x2x2)
     Pd=Pixel Bits (V, 2x2x2)
-  
-  
+
+
  Alpha Block
  A,D,Pe,Pf, Pa,Pb,Pc,Pd
  A,0,D, M,  Pa,Pb,Pc,Pd
  
- A=(A0+A1)>>1
+ A=(A0+A1) SHR 1
  D=A1-A0
- 
+
  Default mode encodes alpha at 3 bits/pixel.
   M==0: Non-Alpha
   M==1: 2x2x2bpp
@@ -579,7 +649,9 @@ It represents an intermediate step between the internal bitstream Encode/Decode 
 
 === Mini-Mode ===
 
-* BTIC1H Subset.
+Mini-Mode will be a BTIC1H subset.
 * Will use a 64-bit metablock, and only use block-types which can be encoded in 64 bits.
 * Will only have block types: Flat, 2x2x2, 4x4x1, 4x4x2.
 * Will only use DeltaYUV and DeltaYUVD.
+* Does not support update masks.
+* Command Index Table is limited to 16 entries.
