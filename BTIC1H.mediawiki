@@ -399,11 +399,13 @@ FlagID(-1): Enable DeltaYUV, DeltaYUVD, and DeltaYUVDyuv update masks.
 ** Enabling the mask initially sets all components active.
 ** It is no-op if already enabled.
 ** This mask indicates which of the encoded components are encoded.
+* If disabled, no mask update is encoded, and components are always encoded.
 
 FlagID(-2): Enable AbsYUV, AbsYUVD, and AbsYUVDyuv update masks.
 * Basically the same, but applies to Abs events.
 ** Will share the same mask table state as Delta events.
 ** However, it will have its own mask state.
+* If disabled, no mask update is encoded, and components are always encoded.
 
 
 === Component Update Mask ===
