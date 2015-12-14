@@ -1,0 +1,46 @@
+Will partly replace the prior MTFRice, but with a few tweaks.
+
+What Is:
+* Simplistic LZ77 Intended for small message compression.
+* Will use an MTF variant and Adaptive Rice Coding.
+
+Literals (Rk(Lit))
+* 0, Special
+** Value follows, indicating command.
+* 1..256, Literal Byte
+* -1..-64, LZ Run (Length Prefix)
+** Followed by distance prefix (Rk(Dist))
+
+MTF Scheme:
+* 0, Use symbol at index 0.
+* 1..31, Swap symbol with preceding index.
+* 32..255: MTF
+** Table rotates 1 position
+** Value at index moves to the front of the table.
+** Value that falls off the end moves into the hole left by the prior symbol.
+
+VLC Tables
+* 00..07 0000..0007 0
+* 08..0B 0008..000F 1
+* 0C..0F 0010..001F 2
+* 10..13 0020..003F 3
+* 14..17 0040..007F 4
+* 18..1B 0080..00FF 5
+* 1C..1F 0100..01FF 6
+* 20..23 0200..03FF 7
+* 24..27 0400..07FF 8
+* 28..2B 0800..0FFF 9
+* 2C..2F 1000..1FFF 10
+* 30..33 2000..3FFF 11
+* 34..37 4000..7FFF 12
+* 38..3B 8000..FFFF 13
+
+Run Lengths:
+* 0, Non-Encodable
+* 1, Prior length and Distance
+* 2, Prior Length
+* 3..255: LZ Run
+
+Run Distance:
+* 0, Prior Distance
+* 1..N: Window Offset.
