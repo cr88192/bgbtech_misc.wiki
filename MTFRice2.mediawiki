@@ -4,12 +4,13 @@ What Is:
 * Simplistic LZ77 Intended for small message compression.
 * Will use an MTF variant and Adaptive Rice Coding.
 
-Literals (Rk(Lit))
+Literals
 * 0, Special
 ** Value follows, indicating command.
+** 0=End Of Block
 * 1..256, Literal Byte
 * -1..-64, LZ Run (Length Prefix)
-** Followed by distance prefix (Rk(Dist))
+** Followed by distance prefix
 
 MTF Scheme:
 * 0, Use symbol at index 0.
@@ -18,6 +19,11 @@ MTF Scheme:
 ** Table rotates 1 position
 ** Value at index moves to the front of the table.
 ** Value that falls off the end moves into the hole left by the prior symbol.
+
+Rice Contexts
+* Rk(Lit)=6
+* Rk(Dist)=4
+* Rk(Special)=2
 
 VLC Tables
 * 00..07 0000..0007 0
