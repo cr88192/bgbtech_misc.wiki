@@ -14,8 +14,8 @@ Literals
 
 MTF Scheme:
 * 0, Use symbol at index 0.
-* 1..31, Swap symbol with preceding index.
-* 32..255: MTF
+* 1..63, Swap symbol with preceding index.
+* 64..255: MTF
 ** Table rotates 1 position
 ** Value at index moves to the front of the table.
 ** Value that falls off the end moves into the hole left by the prior symbol.
