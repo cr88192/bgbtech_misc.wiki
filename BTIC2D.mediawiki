@@ -1,0 +1,14 @@
+BTIC2D was an experimental DCT based codec.
+
+Each macroblock consists of an 8x8 DCT Y block followed by 4x4 DCT UV blocks.
+
+Coefficients are encoded in zigzag order, using AdSRice.
+* Values greater than or equal to zero encode coefficient values.
+** These values have an additional sign-fold.
+* Values less than zero encode a run of zeroes.
+
+Possibility 2:
+* AdSRice: Values!=0 encode coeff value.
+* 0 escapes a zero run (AdRice)
+** 0: EOB
+** 1+: Encodes the number of zeroes.
