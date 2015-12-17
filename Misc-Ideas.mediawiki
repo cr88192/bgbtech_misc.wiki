@@ -55,7 +55,7 @@ So, Prefixes:
 *  2, 110
 *  3, 1110
 *  4+, 1111 (Gamma)
-** Encode Value-4 using a Gamma code.
+** Encode Q-4 using a Gamma code.
 ** Gamma code consists of a Unary code (N) followed by N bits.
 
 
