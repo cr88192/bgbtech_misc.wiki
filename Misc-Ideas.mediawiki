@@ -59,7 +59,7 @@ So, Prefixes:
 ** Gamma code consists of a Unary code (N) followed by N bits.
 
 
-=== AdRiceDC ===
+== AdRiceDC ==
 
 AdRice + Damage Control
 
