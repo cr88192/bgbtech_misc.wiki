@@ -28,3 +28,28 @@ Segment:
 Possible:
 * [[BTLZH2]]
 * [[ZPack3]]
+
+
+== ARk2 ==
+
+Idea: Scheme similar to AdRice, but tweaking the code scheme.
+
+As before, the Rk factor will specify a constant number of extra bits.
+
+So, Prefixes:
+*  0, 0
+*  1, 10
+*  2, 110
+*  3, 1110
+*  4+, 1111 (Gamma)
+** Encode Value-4 using a Gamma code.
+** Gamma code consists of a Unary code (N) followed by N bits.
+
+AdRiceDC:
+* Q=0..7: Encoded as Rice
+* Otherwise, use a VLI
+*     0-  127: 1111-1111 0xxx-xxxx
+*   128-16383: 1111-1111 10xx-xxxx xxxx-xxxx
+* 16384-   2M: 1111-1111 110x-xxxx xxxx-xxxx xxxx-xxxx
+*    2M- 256M: 1111-1111 1110-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
+*  256M-  32G: 1111-1111 1111-0xxx xxxx-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
