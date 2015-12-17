@@ -52,7 +52,7 @@ AdRice + Damage Control
 
 AdRiceDC:
  Q=0..7: Encoded as AdRice
- Otherwise, use a VLI
+ Otherwise, use a VLI (with multiples of 5 bits)
      0-   31: 1111-1111 0xxx-xx
      32-1023: 1111-1111 10xx-xxxx xxxx
   1024-32767: 1111-1111 110x-xxxx xxxx-xxxx xx
