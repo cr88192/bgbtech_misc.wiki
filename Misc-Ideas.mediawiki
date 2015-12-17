@@ -45,11 +45,19 @@ So, Prefixes:
 ** Encode Value-4 using a Gamma code.
 ** Gamma code consists of a Unary code (N) followed by N bits.
 
+
+=== AdRiceDC ===
+
+AdRice + Damage Control
+
 AdRiceDC:
-* Q=0..7: Encoded as Rice
-* Otherwise, use a VLI
-*     0-  127: 1111-1111 0xxx-xxxx
-*   128-16383: 1111-1111 10xx-xxxx xxxx-xxxx
-* 16384-   2M: 1111-1111 110x-xxxx xxxx-xxxx xxxx-xxxx
-*    2M- 256M: 1111-1111 1110-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
-*  256M-  32G: 1111-1111 1111-0xxx xxxx-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
+ Q=0..7: Encoded as AdRice
+ Otherwise, use a VLI
+     0-   31: 1111-1111 0xxx-xx
+     32-1023: 1111-1111 10xx-xxxx xxxx
+  1024-32767: 1111-1111 110x-xxxx xxxx-xxxx xx
+ 32768-   1M: 1111-1111 1110-xxxx xxxx-xxxx xxxx-xxxx
+    1M- 128M: 1111-1111 1111-0xxx xxxx-xxxx xxxx-xxxx xxxx-xx
+  128M-   1G: 1111-1111 1111-10xx xxxx-xxxx xxxx-xxxx xxxx-xxxx xxxx
+
+In VLI case, K is increased by 2 for each multiple of 5 bits in the suffix.
