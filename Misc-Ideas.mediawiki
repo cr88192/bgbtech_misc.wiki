@@ -93,3 +93,7 @@ For AdRice:
 
 Issue:
 * Works, but contrived.
+
+Update:
+* Initial form was distribution sensitive, better for some cases, but worse for others.
+* Changing cutoff from 8 to (8+k) and 5 to (5+k) seems to have improved results.
