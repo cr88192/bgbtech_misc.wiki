@@ -1,3 +1,5 @@
+Some entropy-coder benchmarks on my K10. Built as 32-bit on Windows 7.
+
 <pre>
 entropy_benchmark 0.3 (32-bit Windows) (c) Dell Inc.  Written by P.Skibinski
 memcpy [chunk_size] [123 MB]    81 ms (1561 MB/s), 129546240, 82 ms (1542 MB/s)
