@@ -706,8 +706,9 @@ The RC data starts with a small header.
 * X=0/1, 0=No Tags Follow
 * NNN: Size of Context (8..15 bits)
 * TTTT: RC Mode
-** 0: All bits with a single context.
-** 1-15 Reserved.
+** 0: No RC used.
+** 1: All bits with a single context.
+** 2-15 Reserved.
 
 If extended headers follow, a similar format is used:
 * X-LLL-TTTT
