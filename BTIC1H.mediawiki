@@ -673,7 +673,62 @@ Mini-Mode will be a BTIC1H subset.
 * Does not support update masks.
 * Command Index Table is limited to 16 entries.
 
+
 == (Optional) Range Coder ==
 
 Will use a bitwise range coder.
 
+Basically, it uses a bit-at-a-time encoder, with a variable context size.
+
+The context basically consists of the last N preceding bits, which is used as an index into a probabilities table. After encoding each bit, the context is shifted left 1 bit and the encoded bit is added to the LSB.
+
+This context is masked by the context-size, namely ((1 SHL n)-1), when accessing the model weights.
+
+The RC data starts with a small header.
+
+* X-NNN-TTTT
+* X=0/1, 0=No Tags Follow
+* NNN: Size of Context (8..15 bits)
+* TTTT: RC Mode
+** 0: All bits with a single context.
+** 1-15 Reserved.
+
+If extended headers follow, a similar format is used:
+* X-LLL-TTTT
+** X=More tags follow.
+** LLL=Length of tag (Bytes)
+** TTTT=Header Tag
+
+For extended headers, both length and tag of 0 are escape codes, and a VLI tag will follow.
+
+
+=== Range and Weights ===
+
+Logically, there will be several values in use:
+* min: Lower bound of the coder range
+* max: Upper bound of the coder range
+* range=max-min: Difference between the lower and upper bounds
+* val: Encoded value stream
+
+An 8-bit weight value will be used.
+
+A division bound will be calculated from the weight as:
+* bound=(range SHR 8)*weight.
+* Values above this point (rval GT dval) will correspond to a logical 1 bit
+** min=bound+1;
+** weight=weight-(w SHR 5);
+* Values less than or equal to this value will be interpreted as 0
+** max=bound;
+** weight=weight+((256-w) SHR 5);
+
+
+Normalization happens when the high 8 bits of min and max become equal.
+
+For encoding:
+* Write the high 8 bits to the output;
+** WriteByte(min SHR 24);
+* min=(min SHL 8); max=(max SHL 8)|255;
+
+For decoding:
+* min=(min SHL 8); max=(max SHL 8)|255;
+* val=(val SHL 8)|ReadByte();
