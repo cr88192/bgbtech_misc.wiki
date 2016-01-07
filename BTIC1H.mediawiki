@@ -49,6 +49,15 @@ Change:
 ** I2 uses both SMTF-only commands and a range coder.
 
 
+For Image Modes 1 and 2, extended sub headers are used prior to beginning the bitstream.
+
+If extended headers follow, the format is used:
+* X-LLL-TTTT
+** X=More tags follow.
+** LLL=Length of tag (Bytes)
+** TTTT=Header Tag
+
+
 === Bitstream ===
 
 Bitstream will be encoded in MSB first order.
@@ -705,10 +714,10 @@ For extended headers, both length and tag of 0 are escape codes, and a VLI tag w
 === Range and Weights ===
 
 Logically, there will be several values in use:
-* min: Lower bound of the coder range
-* max: Upper bound of the coder range
+* min: Lower bound of the coder range (init=0x00000000)
+* max: Upper bound of the coder range (init=0xFFFFFFFF)
 * range=max-min: Difference between the lower and upper bounds
-* val: Encoded value stream
+* val: Encoded value stream (decode)
 
 An 8-bit weight value will be used.
 
