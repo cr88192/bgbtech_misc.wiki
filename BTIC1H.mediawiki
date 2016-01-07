@@ -51,6 +51,12 @@ Change:
 
 For Image Modes 1 and 2, extended sub headers are used prior to beginning the bitstream.
 
+This consists of a small init header.
+* X-NNN-TTTT
+* X indicates if more headers follow.
+** For Image Mode 2, this gives the Range Coder setup.
+** For Image Mode 1, this is basically a tag like the extended headers.
+
 If extended headers follow, the format is used:
 * X-LLL-TTTT
 ** X=More tags follow.
