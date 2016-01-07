@@ -38,6 +38,16 @@ Tag Bytes:
 * 0xE5: len=Byte, tag=TWOCC
 * 0xE6: len=Word56, tag=FOURCC
 
+Change:
+* E1 and E2 will be encode an image in the current ImageMode.
+** Image mode will default to 0, and may be specified for I-Frames.
+* E3,'I#', where # is 0-9, gives an image as an image mode.
+** Encoding an I-Frame in this mode will change the current mode.
+*** This is undefined for P-Frames.
+** I0 is the default mode.
+** I1 uses SMTF-only commands (no abs command codes)
+** I2 uses both SMTF-only commands and a range coder.
+
 
 === Bitstream ===
 
@@ -245,6 +255,12 @@ CmdAbs:
 ** A value may fall off the end, but is swapped into the hole.
 
 RunCount will be AdRice, with 0 as a reserved value.
+
+Change:
+* ImageMode=0, Command as above
+* ImageMode=1 and 2
+** 0..255 will give RIdx
+** Only RIdx and SMTF will be used.
 
 
 Commands:
@@ -531,7 +547,6 @@ Commands:
 ** Skip+Translate, Blocks are copied from the prior frame.
 ** Offsets indicate the source position in blocks relative to the current block.
 
-
 === (Side Info) Metablock2 ===
 
 Metablock is the block representation used internally by the codec.
@@ -657,3 +672,8 @@ Mini-Mode will be a BTIC1H subset.
 * Will only use DeltaYUV and DeltaYUVD.
 * Does not support update masks.
 * Command Index Table is limited to 16 entries.
+
+== (Optional) Range Coder ==
+
+Will use a bitwise range coder.
+
