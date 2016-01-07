@@ -45,17 +45,18 @@ Change:
 ** Encoding an I-Frame in this mode will change the current mode.
 *** This is undefined for P-Frames.
 ** I0 is the default mode.
-** I1 uses SMTF-only commands (no abs command codes)
-** I2 uses both SMTF-only commands and a range coder.
+** I1 uses extended sub-headers and SMTF-only commands.
 
 
-For Image Modes 1 and 2, extended sub headers are used prior to beginning the bitstream.
+For Image Modes 1, extended sub headers are used prior to beginning the bitstream.
 
 This consists of a small init header.
 * X-NNN-TTTT
-* X indicates if more headers follow.
-** For Image Mode 2, this gives the Range Coder setup.
-** For Image Mode 1, this is basically a tag like the extended headers.
+* X indicates if extended headers follow.
+* NNN: Depends on TTTT (0 for 0)
+* TTTT: Gives the stream mode.
+** 0: Raw bitstream with SMTF-only commands.
+** 1: Use a bitwise range coder with a single context.
 
 If extended headers follow, the format is used:
 * X-LLL-TTTT
