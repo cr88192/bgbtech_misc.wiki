@@ -6,7 +6,7 @@ Idea:
 
 Premise:
 * Use an Order-2 PPM with 4-bit symbols.
-** This will need 2kB for the main model, and possibly ~ 1kB for housekeeping data.
+** This will need 4kB for the main model, and possibly ~ 1kB for housekeeping data.
 * Use a simplistic adaptive entropy scheme for the backend.
 ** Will work similar in concept to AdRice.
 ** Limit symbols to 8 bits to allow an 8-bit lookup.
@@ -17,4 +17,9 @@ Entropy Tables (k):
 * k2: 0..3=0xx(k1), 4..7=10xx(k2), 8..15=11xxx(k3)
 * k3: 0..7: 0xxx(k2), 8..15: 1xxx(k3)
 
-Each of the 256 contexts will have a k value starting at 3.
+Each of the 256 possible contexts will have a k value starting at 3.
+
+Each context will be 16 bytes (8 bytes=values, 8 bytes=index). Update will be done STF style.
+* idx=(model_idx[ctx][sym>>1]>>((sym&1)*3))&15;
+* swap values and update model index.
+* emit bits and update k.
