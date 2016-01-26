@@ -17,12 +17,12 @@ The layout for a label matches what it would be if control arrived via the prece
 
 Unconditional jumps will behave as-if all items have been popped from the stack.
 
-LDI src			//load integer (local->stack)
-STI dst			//store integer (stack->local)
-MOVI dst, src	//move integer (local->local)
-ADDI			//A B => A+B
-ADDLI src		//A => A+src
-ADDCI const		//A => A+const
+ LDI src			//load integer (local->stack)
+ STI dst			//store integer (stack->local)
+ MVI dst, src	//move integer (local->local)
+ ADDI			//A B => A+B
+ ADDIL src		//A => A+src
+ ADDIC const		//A => A+const
 
 Core Types:
   I, Int (Int32, UInt32)
@@ -79,227 +79,225 @@ Narrower types will implicitly widen to their parent core type, with the narrowe
 
 
 Signature Characters:
-  a, sbyte
-  b, bool (byte)
-  c, char8
-  d, double
-  e, (long double)
-  f, float
-  g, float128
-  h, ubyte
-  i, int
-  j, uint
-  k, float16
-  l, native long
-  m, native ulong
-  n, int128
-  o, uint128
-  p, 
-  q, 
-  r, variant
-  s, short
-  t, ushort
-  u,
-  v, void
-  w, char (16-bit)
-  x, long
-  y, ulong
-  z, vararg (array of remaining arguments)
-
-  R*, Reference
-  P*, Pointer
-  Q*, Array (array reference)
-  X(id), struct (inline value object)
-  L(id), class or interface (object reference)
+* a, sbyte
+*  b, bool (byte)
+*  c, char8
+*  d, double
+*  e, (long double)
+*  f, float
+*  g, float128
+*  h, ubyte
+*  i, int
+*  j, uint
+*  k, float16
+*  l, native long
+*  m, native ulong
+*  n, int128
+*  o, uint128
+*  p, 
+*  q, 
+*  r, variant
+*  s, short
+*  t, ushort
+*  u,
+*  v, void
+*  w, char (16-bit)
+*  x, long
+*  y, ulong
+*  z, vararg (array of remaining arguments)
+*  R*, Reference
+*  P*, Pointer
+*  Q*, Array (array reference)
+*  X(id), struct (inline value object)
+*  L(id), class or interface (object reference)
 
 Function/Method signatures:
-  (args*)ret*
-ex:
-  int foo(float x, double y);
-Would have the signature: "(fd)i"
+*  (args*)ret*
+*  int foo(float x, double y);
+** Would have the signature: "(fd)i"
 
 For X and L, the id may be either a number or a Qname. Ex: "L1234" means the class at entry 1234, whereas "Lfoo/bar/baz;" gives a QName.
 
 
-Instruction Set
+== Instruction Set ==
 
-00-DF: Single Byte
-E0-EF: Two Byte (0000-0FFF)
-F0-F7: Three Byte (00000-7FFFF)
-F8-FF: Reserved (Longer instructions)
+* 00-DF: Single Byte
+* E0-EF: Two Byte (0000-0FFF)
+* F0-F7: Three Byte (00000-7FFFF)
+* F8-FF: Reserved (Longer instructions)
 
 Core Bin Ops (Int/Long)
-  0, ADD
-  1, SUB
-  2, MUL
-  3, AND
-  4, OR
-  5, XOR
-  6, SHL (Shift Left)
-  7, SAR (Arithmetic Shift Right)
+*  0, ADD
+*  1, SUB
+*  2, MUL
+*  3, AND
+*  4, OR
+*  5, XOR
+*  6, SHL (Shift Left)
+*  7, SAR (Arithmetic Shift Right)
 Ext Bin Ops (Int/Long)
-  8, SHR (Logical Shift Right)
-  9, DIV (Integer Divide)
-  A, MOD (Integer Modulo)
-  B, UMUL (Unsigned Multiply, Low Bits)
-  C, UMULH (Unsigned Multiply, High Bits)
-  D, UDIV (Unsigned Divide)
+*  8, SHR (Logical Shift Right)
+*  9, DIV (Integer Divide)
+*  A, MOD (Integer Modulo)
+*  B, UMUL (Unsigned Multiply, Low Bits)
+*  C, UMULH (Unsigned Multiply, High Bits)
+*  D, UDIV (Unsigned Divide)
 
 Core Bin Ops (Float/Double)
-  0, ADD
-  1, SUB
-  2, MUL
-  3, DIV
+*  0, ADD
+*  1, SUB
+*  2, MUL
+*  3, DIV
 
 Compare Ops:
-  0, EQ
-  1, NE
-  2, LT
-  3, GT
-  4, LE
-  5, GE
-  6, EQQ
-  7, NEQ
+*  0, EQ
+*  1, NE
+*  2, LT
+*  3, GT
+*  4, LE
+*  5, GE
+*  6, EQQ
+*  7, NEQ
 
 Operation Type (Z)
-	0, Int
-	1, Long
-	2, Float
-	3, Double
-	4, Address
-	5, UInt
-	6, UByte
-	7, Short
-	8, SByte
-	9, UShort
-	A, ULong
-	B, Special Value (Const), or Void
-	C-F, Resv
+*	0, Int
+*	1, Long
+*	2, Float
+*	3, Double
+*	4, Address
+*	5, UInt
+*	6, UByte
+*	7, Short
+*	8, SByte
+*	9, UShort
+*	A, ULong
+*	B, Special Value (Const), or Void
+*	C-F, Resv
 
 Ix: Variable Index
-  00-7F, Variable 00-7F
-  80-BF, Variable 0080-3FFF
+*  00-7F, Variable 00-7F
+*  80-BF, Variable 0080-3FFF
 
 Jx: Variable Pair
-  00-7F, I (High 3), J (Low 4)
-  80-BF, I (High 7), J (Low 7)
+*  00-7F, I (High 3), J (Low 4)
+*  80-BF, I (High 7), J (Low 7)
 
 Cx: Constant (Depends on Type)
-  Signed Int Types, Interpreted as a sign-folded VLI
-  Unsigned Int Types, Interpreted as a raw VLI
-  Float/Double, Fx
-  Address, VLI interpreted as constant pool index.
-  Special Value, Interpreted as a magic number.
+*  Signed Int Types, Interpreted as a sign-folded VLI
+*  Unsigned Int Types, Interpreted as a raw VLI
+*  Float/Double, Fx
+*  Address, VLI interpreted as constant pool index.
+*  Special Value, Interpreted as a magic number.
 
 Fx: Variable Length Packed Float
-  00-7F XX, S.5.9
-    Float15 (Shave H-Float)
-  80-BF XX XX, S.8.13
-  C0-DF XX XX XX, S.8.20
-    Shave Float
-  E0-EF XX XX XX XX, S.11.24
-  F0-F7 XX XX XX XX XX, S.11.31
-  F8-FB XX XX XX XX XX XX, S.11.38
-  FC-FD XX XX XX XX XX XX XX, S.11.45
-    Shave Double
-  FE XX XX XX XX, Float32
-  FF XX XX XX XX XX XX XX XX, Double
+*  00-7F XX, S.5.9
+**    Float15 (Shave H-Float)
+*  80-BF XX XX, S.8.13
+*  C0-DF XX XX XX, S.8.20
+**    Shave Float
+*  E0-EF XX XX XX XX, S.11.24
+*  F0-F7 XX XX XX XX XX, S.11.31
+*  F8-FB XX XX XX XX XX XX, S.11.38
+*  FC-FD XX XX XX XX XX XX XX, S.11.45
+**    Shave Double
+*  FE XX XX XX XX, Float32
+*  FF XX XX XX XX XX XX XX XX, Double
 
 Gx: Global Index
 
 Za: Type+Count
-  Used for arg lists, which use a basic RLE scheme.
-  A indicates how many args use this type.
+*  Used for arg lists, which use a basic RLE scheme.
+*  A indicates how many args use this type.
 
 Zi: Type+Local
-  Z0-Z7: 0-7
-  Z8-ZB: 8-1023
-  ZC/ZD: 1024-131071
+*  Z0-Z7: 0-7
+*  Z8-ZB: 8-1023
+*  ZC/ZD: 1024-131071
 
 Zn: Type+Count
 
 
 Zx: Type+Constant
-  Z0-Z7: 0-7
-  Z8-ZB: 8-1023
-  ZC/ZD: 1024-131071
-  ZE: Raw 32-bit Value
-  ZF: Raw 64-bit Value
+*  Z0-Z7: 0-7
+*  Z8-ZB: 8-1023
+*  ZC/ZD: 1024-131071
+*  ZE: Raw 32-bit Value
+*  ZF: Raw 64-bit Value
 
 Special Value:
-  0, null (A)
-  1, undefined (A)
-  2, true (A)
-  3, false (A)
-  4, this (A)
+*  0, null (A)
+*  1, undefined (A)
+*  2, true (A)
+*  3, false (A)
+*  4, this (A)
 
-00, ADDI	//A B => A+B
-01, SUBI	//A B => A-B
-02, MULI	//A B => A*B
-03, ANDI	//A B => A&B
-04, ORI		//A B => A|B
-05, XORI	//A B => A^B
-06, SHLI	//A B => A<<B
-07, SARI	//A B => A>>B
-08, ADDL	//A B => A+B
-09, SUBL	//A B => A-B
-0A, MULL	//A B => A*B
-0B, ANDL	//A B => A&B
-0C, ORL		//A B => A|B
-0D, XORL	//A B => A^B
-0E, SHLL	//A B => A<<B
-0F, SARL	//A B => A>>B
-10, ADDF	//A B => A+B
-11, SUBF	//A B => A-B
-12, MULF	//A B => A*B
-13, DIVF	//A B => A/B
-14, ADDD	//A B => A+B
-15, SUBD	//A B => A-B
-16, MULD	//A B => A*B
-17, DIVD	//A B => A/B
-18, NEGI	//A => -A
-19, NEGL	//A => -A
-1A, NEGF	//A => -A
-1B, NEGD	//A => -A
-1C, NOTI	//A => ~A
-1D, NOTL	//A => ~A
-1E, LNTI	//A => !A
-1F, LNTL	//A => !A
+* 00, ADDI	//A B => A+B
+* 01, SUBI	//A B => A-B
+* 02, MULI	//A B => A*B
+* 03, ANDI	//A B => A&B
+* 04, ORI		//A B => A|B
+* 05, XORI	//A B => A^B
+* 06, SHLI	//A B => A<<B
+* 07, SARI	//A B => A>>B
+* 08, ADDL	//A B => A+B
+* 09, SUBL	//A B => A-B
+* 0A, MULL	//A B => A*B
+* 0B, ANDL	//A B => A&B
+* 0C, ORL		//A B => A|B
+* 0D, XORL	//A B => A^B
+* 0E, SHLL	//A B => A<<B
+* 0F, SARL	//A B => A>>B
+* 10, ADDF	//A B => A+B
+* 11, SUBF	//A B => A-B
+* 12, MULF	//A B => A*B
+* 13, DIVF	//A B => A/B
+* 14, ADDD	//A B => A+B
+* 15, SUBD	//A B => A-B
+* 16, MULD	//A B => A*B
+* 17, DIVD	//A B => A/B
+* 18, NEGI	//A => -A
+* 19, NEGL	//A => -A
+* 1A, NEGF	//A => -A
+* 1B, NEGD	//A => -A
+* 1C, NOTI	//A => ~A
+* 1D, NOTL	//A => ~A
+* 1E, LNTI	//A => !A
+* 1F, LNTL	//A => !A
 
-20 Ix, LDI		// => I
-21 Ix, LDL		// => I
-22 Ix, LDF		// => I
-23 Ix, LDD		// => I
-24 Ix, STI		// A =>
-25 Ix, STL		// A =>
-26 Ix, STF		// A =>
-27 Ix, STD		// A =>
-28 Ix, LDA		// => I
-29 Ix, STA		// A =>
-2A Zx, LDC		//Load Constant
-2B Jx, MVA		//MOV I to J
-2C Jx, MVI		//MOV I to J
-2D Jx, MVL		//MOV I to J
-2E Jx, LVF		//MOV I to J
-2F Jx, MVD		//MOV I to J
+* 20 Ix, LDI		// => I
+* 21 Ix, LDL		// => I
+* 22 Ix, LDF		// => I
+* 23 Ix, LDD		// => I
+* 24 Ix, STI		// A =>
+* 25 Ix, STL		// A =>
+* 26 Ix, STF		// A =>
+* 27 Ix, STD		// A =>
+* 28 Ix, LDA		// => I
+* 29 Ix, STA		// A =>
+* 2A Zx, LDC		//Load Constant
+* 2B Jx, MVA		//MOV I to J
+* 2C Jx, MVI		//MOV I to J
+* 2D Jx, MVL		//MOV I to J
+* 2E Jx, LVF		//MOV I to J
+* 2F Jx, MVD		//MOV I to J
 
-30 AA AA, JEQ		//Jump Equal ( (A==0) => )
-31 AA AA, JNE		//Jump Not-Equal ( (A!=0) => )
-32 AA AA, JLT		//Jump Less Than ( (A<0) => )
-33 AA AA, JGT		//Jump Greater Than ( (A>0) => )
-34 AA AA, JLE		//Jump Less Equal ( (A<=0) => )
-35 AA AA, JGE		//Jump Greater Equal ( (A>=0) => )
-36 ZO AA AA, JCMP	//Jump-Compare ( (A op B) =>)
-37 AA AA, JMP		//Jump
+* 30 AA AA, JEQ		//Jump Equal ( (A==0) => )
+* 31 AA AA, JNE		//Jump Not-Equal ( (A!=0) => )
+* 32 AA AA, JLT		//Jump Less Than ( (A<0) => )
+* 33 AA AA, JGT		//Jump Greater Than ( (A>0) => )
+* 34 AA AA, JLE		//Jump Less Equal ( (A<=0) => )
+* 35 AA AA, JGE		//Jump Greater Equal ( (A>=0) => )
+* 36 ZO AA AA, JCMP	//Jump-Compare ( (A op B) =>)
+* 37 AA AA, JMP		//Jump
 
-38, CMPI			//Compare Int
-39, CMPL			//Compare Long
-3A, CMPF			//Compare Float
-3B, CMPD			//Compare Double
-3C, CMPA			//Compare Address (Logical)
-3D, CMP2A			//Compare Address (Strict)
-3E, CMP2F			//Compare Float (Unordered)
-3F, CMP2D			//Compare Double (Unordered)
+* 38, CMPI			//Compare Int
+* 39, CMPL			//Compare Long
+* 3A, CMPF			//Compare Float
+* 3B, CMPD			//Compare Double
+* 3C, CMPA			//Compare Address (Logical)
+* 3D, CMP2A			//Compare Address (Strict)
+* 3E, CMP2F			//Compare Float (Unordered)
+* 3F, CMP2D			//Compare Double (Unordered)
 
 These compare operations normally compare values, returning an integer:
  -1, A<B
