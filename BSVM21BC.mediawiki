@@ -301,9 +301,9 @@ Instructions
 * 3F, CMP2D			//Compare Double (Unordered)
 
 ** These compare operations normally compare values, returning an integer:
-*** -1, A<B
+*** -1, A&lt;B
 ***  0, A==B
-***  1, A>B
+***  1, A&gt;B
 
 ** If directly followed by a conditional jump, they will be special, and may be processed as a combined compare-and-jump operation.
 
@@ -347,153 +347,151 @@ Instructions
 ** Load/Store Array Index using constant, given as a signed integer constant.
 ** Note that for many types of arrays, indices may be negative.
 
+* 60 ZO, BINOP			//Binary Operator
+* 61 ZO, CMPOP			//Compare Operator
+* 62 ZO Ix, BINOPL		//Binary Operator (A op I)
+* 63 ZO Ix, CMPOPL		//Compare Operator (A op I)
+* 64 ZO Jx, BINOPLL		//Binary Operator (I op J)
+* 65 ZO Jx, CMPOPLL		//Compare Operator (I op J)
+* 66 ZO Cx, BINOPC		//Binary Operator (A op C)
+* 67 ZO Ix Cx, BINOPLC	//Binary Operator (I op C)
+* 68 ZO Cx, CMPOPC		//Compare Operator (A op C)
+* 69 ZO Ix Cx, CMPOPLC	//Compare Operator (I op C)
 
-60 ZO, BINOP			//Binary Operator
-61 ZO, CMPOP			//Compare Operator
-62 ZO Ix, BINOPL		//Binary Operator (A op I)
-63 ZO Ix, CMPOPL		//Compare Operator (A op I)
-64 ZO Jx, BINOPLL		//Binary Operator (I op J)
-65 ZO Jx, CMPOPLL		//Compare Operator (I op J)
-66 ZO Cx, BINOPC		//Binary Operator (A op C)
-67 ZO Ix Cx, BINOPLC	//Binary Operator (I op C)
-68 ZO Cx, CMPOPC		//Compare Operator (A op C)
-69 ZO Ix Cx, CMPOPLC	//Compare Operator (I op C)
+** Binary compare operators will perform a comparison, returning a boolean value (0=false, 1=true).
 
-Binary compare operators will perform a comparison, returning a boolean value (0=false, 1=true).
+* 6A Zn, PUSH				//Push n Items (null/zero)
+* 6B Zn, POP				//Pop n Items
+* 6C Zn, SWAP				//Swap top-of-stack with Item n
+* 6D Zn, ROTL				//Rotate Left 1 position over n items.
+* 6E Zn, ROTR				//Rotate Right 1 position over n items.
+* 6F Zn, DUP				//Duplicate Top n items.
 
-6A Zn, PUSH				//Push n Items (null/zero)
-6B Zn, POP				//Pop n Items
-6C Zn, SWAP				//Swap top-of-stack with Item n
-6D Zn, ROTL				//Rotate Left 1 position over n items.
-6E Zn, ROTR				//Rotate Right 1 position over n items.
-6F Zn, DUP				//Duplicate Top n items.
-
-Stack operations. May work on groups of items.
-
-
-
-70 Gx, CALLG			//Call Static/Global Function
-71 Gx, CALLA			//Call Function Reference (Pops Func)
-72 Gx, CALLV			//Call Virtual Method (Pops Obj)
-73 Gx Ix, CALLL			//Call Local Function Reference
-
-These call operations use fixed argument lists. The argument list comes from the signature of the referenced global. This is either a function or a function prototype.
-
-74, RETI				//Return Int
-75, RETL				//Return Long
-76, RETF				//Return Float
-77, RETD				//Return Double
-78, RETA				//Return Address
-79, RETV				//Return Void
-
-Return a value of a given type. The value is popped from the stack.
-As with unconditional jumps, the stack is assumed empty following a return instruction.
-
-7A Zi, RET2				//Return Local
-
-Return a value from a local variable.
-
-7B, LABEL				//Break the current trace
-
-This allows a jump to the instruction directly following the LABEL instruction. All paths which may arrive at this label are required to have the same stack layout. This also applies to the case where control simply passes through a label.
-
-LABEL is not required if directly following instructions which implicitly end the prior trace (such as calls, jumps, or return instructions).
-
-
-7C Gx, LDOS				//Load Instance Variable, ( O => A )
-7D Gx, STOS				//Store Instance Variable ( O V => )
-7E Gx, LDGS				//Load Global Variable, ( => A )
-7F Gx, STGS				//Store Global Variable ( V => )
-
-Load/Store variables.
-
-80 Ix, LDRL				//Load Ref To Local
-81 Gx, LDROS			//Load Ref to Instance Variable, ( O => A )
-82 Gx, LDRGS			//Load Ref to Global Variable, ( => A )
-83 Ix, LDRL				//Load Ref To Lexical
-
-Load a reference to a variable. This reference is only valid while the variable is in scope. The reference may be accessed as a single element array of the same type as the variable.
-
-84 Zi, LDLX				//Load Lexical
-85 Zi, STLX				//Store Lexical
-86 Zn, DCLX				//Declare Lexical Variables
-87 Zn, DELX				//Delete Lexical Variables
-
-88 Gx, NEWOBJ			//Create object instance.
-89, DELOBJ				//Delete object instance.
-8A Zn, NEWARR			//Create array instance.
-8B, DELARR				//Delete array instance.
-
-8C, MOVOBJ				//Copy object contents ( A B => )
-8D, MOVARR				//Copy array contents ( A B => )
-
-8E, INCREF				//Increment object reference count
-8F, DECREF				//Decrement object reference count
-
-90, CVTI2L				//Convert Int->Long
-91, CVTI2F				//Convert Int->Float
-92, CVTI2D				//Convert Int->Double
-93, CVTL2I				//Convert Long->Int
-94, CVTL2F				//Convert Long->Float
-95, CVTL2D				//Convert Long->Double
-96, CVTF2I				//Convert Float->Int
-97, CVTF2L				//Convert Float->Long
-98, CVTF2D				//Convert Float->Double
-99, CVTD2I				//Convert Double->Int
-9A, CVTD2L				//Convert Double->Long
-9B, CVTD2F				//Convert Double->Float
-9C, CVTSB2I				//Convert SByte->Int
-9D, CVTUB2I				//Convert UByte->Int
-9E, CVTSS2I				//Convert Short->Int
-9F, CVTUS2I				//Convert UShort->Int
-
-A0, POPI				//Pop Int
-A1, POPL				//Pop Long
-A2, POPF				//Pop Float
-A3, POPD				//Pop Double
-A4, DUPI				//Duplicate Int
-A5, DUPL				//Duplicate Long
-A6, DUPF				//Duplicate Float
-A7, DUPD				//Duplicate Double
-A8, POPA				//Pop Address
-A9, DUPA				//Dup Address
-AA, SWAPA				//Swap Address
-AB, PUSHA				//Push Address null
-AC, PUSHI				//Push Int 0
-AD, PUSHL				//Push Long 0
-AE, PUSHF				//Push Float 0.0
-AF, PUSHD				//Push Double 0.0
-
-B0 Cx, ADDIC		//A B => A+C
-B1 Cx, SUBIC		//A B => A-C
-B2 Cx, MULIC		//A B => A*C
-B3 Cx, ANDIC		//A B => A&C
-B4 Cx, ORIC			//A B => A|C
-B5 Cx, XORIC		//A B => A^C
-B6 Cx, SHLIC		//A B => A<<C
-B7 Cx, SARIC		//A B => A>>C
-B8 Ix, ADDIL		//A B => A+I
-B9 Ix, SUBIL		//A B => A-I
-BA Ix, MULIL		//A B => A*I
-BB Ix, ANDIL		//A B => A&I
-BC Ix, ORIL			//A B => A|I
-BD Ix, XORIL		//A B => A^I
-BE Ix, SHLIL		//A B => A<<I
-BF Ix, SARIL		//A B => A>>I
+** Stack operations. May work on groups of items.
 
 
 
-E1 00, ADDAA			//Variant Add
-E1 01, SUBAA			//Variant Subtract
-E1 02, MULAA			//Variant Multiply
-E1 03, ANDAA			//Variant And
-E1 04, ORAA				//Variant Or
-E1 05, XORAA			//Variant Xor
-E1 06, SHLAA			//Variant Shl
-E1 07, SARAA			//Variant Sar
-E1 08, SHRAA			//Variant Shr
-E1 09, DIVAA			//Variant Divide
-E1 0A, MODAA			//Variant Modulo
-E1 0B, NEGAA			//Variant Negate
-E1 0C, NOTAA			//Variant Not
-E1 0D, LNOTAA			//Variant LNot
+* 70 Gx, CALLG			//Call Static/Global Function
+* 71 Gx, CALLA			//Call Function Reference (Pops Func)
+* 72 Gx, CALLV			//Call Virtual Method (Pops Obj)
+* 73 Gx Ix, CALLL			//Call Local Function Reference
+
+** These call operations use fixed argument lists. The argument list comes from the signature of the referenced global. This is either a function or a function prototype.
+
+* 74, RETI				//Return Int
+* 75, RETL				//Return Long
+* 76, RETF				//Return Float
+* 77, RETD				//Return Double
+* 78, RETA				//Return Address
+* 79, RETV				//Return Void
+
+** Return a value of a given type. The value is popped from the stack.
+** As with unconditional jumps, the stack is assumed empty following a return instruction.
+
+* 7A Zi, RET2				//Return Local
+
+** Return a value from a local variable.
+
+* 7B, LABEL				//Break the current trace
+
+** This allows a jump to the instruction directly following the LABEL instruction. All paths which may arrive at this label are required to have the same stack layout. This also applies to the case where control simply passes through a label.
+
+** LABEL is not required if directly following instructions which implicitly end the prior trace (such as calls, jumps, or return instructions).
+
+
+* 7C Gx, LDOS				//Load Instance Variable, ( O => A )
+* 7D Gx, STOS				//Store Instance Variable ( O V => )
+* 7E Gx, LDGS				//Load Global Variable, ( => A )
+* 7F Gx, STGS				//Store Global Variable ( V => )
+
+** Load/Store variables.
+
+* 80 Ix, LDRL				//Load Ref To Local
+* 81 Gx, LDROS			//Load Ref to Instance Variable, ( O => A )
+* 82 Gx, LDRGS			//Load Ref to Global Variable, ( => A )
+* 83 Ix, LDRL				//Load Ref To Lexical
+
+** Load a reference to a variable. This reference is only valid while the variable is in scope. The reference may be accessed as a single element array of the same type as the variable.
+
+* 84 Zi, LDLX				//Load Lexical
+* 85 Zi, STLX				//Store Lexical
+* 86 Zn, DCLX				//Declare Lexical Variables
+* 87 Zn, DELX				//Delete Lexical Variables
+
+* 88 Gx, NEWOBJ			//Create object instance.
+* 89, DELOBJ				//Delete object instance.
+* 8A Zn, NEWARR			//Create array instance.
+* 8B, DELARR				//Delete array instance.
+
+* 8C, MOVOBJ				//Copy object contents ( A B => )
+* 8D, MOVARR				//Copy array contents ( A B => )
+
+* 8E, INCREF				//Increment object reference count
+* 8F, DECREF				//Decrement object reference count
+
+* 90, CVTI2L				//Convert Int->Long
+* 91, CVTI2F				//Convert Int->Float
+* 92, CVTI2D				//Convert Int->Double
+* 93, CVTL2I				//Convert Long->Int
+* 94, CVTL2F				//Convert Long->Float
+* 95, CVTL2D				//Convert Long->Double
+* 96, CVTF2I				//Convert Float->Int
+* 97, CVTF2L				//Convert Float->Long
+* 98, CVTF2D				//Convert Float->Double
+* 99, CVTD2I				//Convert Double->Int
+* 9A, CVTD2L				//Convert Double->Long
+* 9B, CVTD2F				//Convert Double->Float
+* 9C, CVTSB2I				//Convert SByte->Int
+* 9D, CVTUB2I				//Convert UByte->Int
+* 9E, CVTSS2I				//Convert Short->Int
+* 9F, CVTUS2I				//Convert UShort->Int
+
+* A0, POPI				//Pop Int
+* A1, POPL				//Pop Long
+* A2, POPF				//Pop Float
+* A3, POPD				//Pop Double
+* A4, DUPI				//Duplicate Int
+* A5, DUPL				//Duplicate Long
+* A6, DUPF				//Duplicate Float
+* A7, DUPD				//Duplicate Double
+* A8, POPA				//Pop Address
+* A9, DUPA				//Dup Address
+* AA, SWAPA				//Swap Address
+* AB, PUSHA				//Push Address null
+* AC, PUSHI				//Push Int 0
+* AD, PUSHL				//Push Long 0
+* AE, PUSHF				//Push Float 0.0
+* AF, PUSHD				//Push Double 0.0
+
+* B0 Cx, ADDIC		//A B => A+C
+* B1 Cx, SUBIC		//A B => A-C
+* B2 Cx, MULIC		//A B => A*C
+* B3 Cx, ANDIC		//A B => A&C
+* B4 Cx, ORIC			//A B => A|C
+* B5 Cx, XORIC		//A B => A^C
+* B6 Cx, SHLIC		//A B => A<<C
+* B7 Cx, SARIC		//A B => A>>C
+* B8 Ix, ADDIL		//A B => A+I
+* B9 Ix, SUBIL		//A B => A-I
+* BA Ix, MULIL		//A B => A*I
+* BB Ix, ANDIL		//A B => A&I
+* BC Ix, ORIL			//A B => A|I
+* BD Ix, XORIL		//A B => A^I
+* BE Ix, SHLIL		//A B => A<<I
+* BF Ix, SARIL		//A B => A>>I
+
+
+* E1 00, ADDAA			//Variant Add
+* E1 01, SUBAA			//Variant Subtract
+* E1 02, MULAA			//Variant Multiply
+* E1 03, ANDAA			//Variant And
+* E1 04, ORAA				//Variant Or
+* E1 05, XORAA			//Variant Xor
+* E1 06, SHLAA			//Variant Shl
+* E1 07, SARAA			//Variant Sar
+* E1 08, SHRAA			//Variant Shr
+* E1 09, DIVAA			//Variant Divide
+* E1 0A, MODAA			//Variant Modulo
+* E1 0B, NEGAA			//Variant Negate
+* E1 0C, NOTAA			//Variant Not
+* E1 0D, LNOTAA			//Variant LNot
