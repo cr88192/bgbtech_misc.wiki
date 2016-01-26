@@ -256,6 +256,7 @@ Instructions
 * 15, SUBD	//A B => A-B
 * 16, MULD	//A B => A*B
 * 17, DIVD	//A B => A/B
+** Perform basic arithmetic operations on a pair of stack items.
 * 18, NEGI	//A => -A
 * 19, NEGL	//A => -A
 * 1A, NEGF	//A => -A
@@ -264,6 +265,7 @@ Instructions
 * 1D, NOTL	//A => ~A
 * 1E, LNTI	//A => !A
 * 1F, LNTL	//A => !A
+** Perform basic unary arithmetic ops.
 
 * 20 Ix, LDI		// => I
 * 21 Ix, LDL		// => I
@@ -275,12 +277,17 @@ Instructions
 * 27 Ix, STD		// A =>
 * 28 Ix, LDA		// => I
 * 29 Ix, STA		// A =>
+** Load or store a local variable to/from the top of stack.
+
 * 2A Zx, LDC		//Load Constant
+** Load a constant encoded in Zx.
+
 * 2B Jx, MVA		//MOV I to J
 * 2C Jx, MVI		//MOV I to J
 * 2D Jx, MVL		//MOV I to J
 * 2E Jx, LVF		//MOV I to J
 * 2F Jx, MVD		//MOV I to J
+** Move a value between a pair of registers.
 
 * 30 AA AA, JEQ		//Jump Equal ( (A==0) => )
 * 31 AA AA, JNE		//Jump Not-Equal ( (A!=0) => )
@@ -288,8 +295,13 @@ Instructions
 * 33 AA AA, JGT		//Jump Greater Than ( (A>0) => )
 * 34 AA AA, JLE		//Jump Less Equal ( (A<=0) => )
 * 35 AA AA, JGE		//Jump Greater Equal ( (A>=0) => )
+** Compare the item on the top of the stack with 0 and jump accordingly.
+
 * 36 ZO AA AA, JCMP	//Jump-Compare ( (A op B) =>)
+** Compare two stack items and jump according to the operator.
+
 * 37 AA AA, JMP		//Jump
+** Performs an unconditional jump.
 
 * 38, CMPI			//Compare Int
 * 39, CMPL			//Compare Long
@@ -300,12 +312,13 @@ Instructions
 * 3E, CMP2F			//Compare Float (Unordered)
 * 3F, CMP2D			//Compare Double (Unordered)
 
+** Compare two stack items and push the result.
 ** These compare operations normally compare values, returning an integer:
 *** -1, A&lt;B
 ***  0, A==B
 ***  1, A&gt;B
 
-** If directly followed by a conditional jump, they will be special, and may be processed as a combined compare-and-jump operation.
+** If directly followed by a conditional jump, they will be special, and may be implicitly processed as a combined compare-and-jump operation.
 
 
 * 40, LDIXI				//Load Index Int ( A I => B )
@@ -368,8 +381,7 @@ Instructions
 * 6F Zn, DUP				//Duplicate Top n items.
 
 ** Stack operations. May work on groups of items.
-
-
+** The items are required to be of the base type given by Z.
 
 * 70 Gx, CALLG			//Call Static/Global Function
 * 71 Gx, CALLA			//Call Function Reference (Pops Func)
@@ -405,6 +417,8 @@ Instructions
 * 7F Gx, STGS				//Store Global Variable ( V => )
 
 ** Load/Store variables.
+** OS expects and object, and references a description of the object field.
+** GS instead references the variable to be loaded/stored.
 
 * 80 Ix, LDRL				//Load Ref To Local
 * 81 Gx, LDROS			//Load Ref to Instance Variable, ( O => A )
@@ -412,11 +426,15 @@ Instructions
 * 83 Ix, LDRL				//Load Ref To Lexical
 
 ** Load a reference to a variable. This reference is only valid while the variable is in scope. The reference may be accessed as a single element array of the same type as the variable.
+** Normally, the reference will be to the base type, rather than the canonical type.
+** As a result, for example, a reference to a byte variable will be passed as a reference to int.
 
 * 84 Zi, LDLX				//Load Lexical
 * 85 Zi, STLX				//Store Lexical
 * 86 Zn, DCLX				//Declare Lexical Variables
 * 87 Zn, DELX				//Delete Lexical Variables
+** Manage lexical environment.
+** In this VM, the lexical environment will behave as a stack of variables with relative indices.
 
 * 88 Gx, NEWOBJ			//Create object instance.
 * 89, DELOBJ				//Delete object instance.
@@ -428,6 +446,9 @@ Instructions
 
 * 8E, INCREF				//Increment object reference count
 * 8F, DECREF				//Decrement object reference count
+** Adjust reference counts.
+** If reference counting is used, it is managed explicitly by the language.
+** Similar applies to the handling of value types.
 
 * 90, CVTI2L				//Convert Int->Long
 * 91, CVTI2F				//Convert Int->Float
@@ -445,6 +466,7 @@ Instructions
 * 9D, CVTUB2I				//Convert UByte->Int
 * 9E, CVTSS2I				//Convert Short->Int
 * 9F, CVTUS2I				//Convert UShort->Int
+** Convert between types.
 
 * A0, POPI				//Pop Int
 * A1, POPL				//Pop Long
@@ -462,6 +484,7 @@ Instructions
 * AD, PUSHL				//Push Long 0
 * AE, PUSHF				//Push Float 0.0
 * AF, PUSHD				//Push Double 0.0
+** Perform type-specific stack operations on a single item.
 
 * B0 Cx, ADDIC		//A B => A+C
 * B1 Cx, SUBIC		//A B => A-C
@@ -479,7 +502,7 @@ Instructions
 * BD Ix, XORIL		//A B => A^I
 * BE Ix, SHLIL		//A B => A<<I
 * BF Ix, SARIL		//A B => A>>I
-
+** Integer arithmetic operations with between a stack item and a constant or local.
 
 * E1 00, ADDAA			//Variant Add
 * E1 01, SUBAA			//Variant Subtract
@@ -495,3 +518,5 @@ Instructions
 * E1 0B, NEGAA			//Variant Negate
 * E1 0C, NOTAA			//Variant Not
 * E1 0D, LNOTAA			//Variant LNot
+
+** Arithmetic operations on variant.
