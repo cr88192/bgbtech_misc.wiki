@@ -231,6 +231,7 @@ Special Value:
 *  3, false (A)
 *  4, this (A)
 
+Instructions
 * 00, ADDI	//A B => A+B
 * 01, SUBI	//A B => A-B
 * 02, MULI	//A B => A*B
