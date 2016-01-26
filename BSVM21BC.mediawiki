@@ -300,52 +300,52 @@ Instructions
 * 3E, CMP2F			//Compare Float (Unordered)
 * 3F, CMP2D			//Compare Double (Unordered)
 
-These compare operations normally compare values, returning an integer:
- -1, A<B
-  0, A==B
-  1, A>B
+** These compare operations normally compare values, returning an integer:
+*** -1, A<B
+***  0, A==B
+***  1, A>B
 
-If directly followed by a conditional jump, they will be special, and may be processed as a combined compare-and-jump operation.
+** If directly followed by a conditional jump, they will be special, and may be processed as a combined compare-and-jump operation.
 
 
-40, LDIXI				//Load Index Int ( A I => B )
-41, LDIXL				//Load Index Long ( A I => B )
-42, LDIXF				//Load Index Float ( A I => B )
-43, LDIXD				//Load Index Double ( A I => B )
-44, STIXI				//Store Index Int ( A I V => )
-45, STIXL				//Store Index Long ( A I V => )
-46, STIXF				//Store Index Float ( A I V => )
-47, STIXD				//Store Index Double ( A I V => )
-48, LDIXSB				//Load Index Signed Byte ( A I => B )
-49, LDIXUB				//Load Index Unsigned Byte ( A I => B )
-4A, LDIXSS				//Load Index Signed Short ( A I => B )
-4B, LDIXUS				//Load Index Unsigned Short ( A I => B )
-4C, LDIXA				//Load Index Address ( A I => B )
-4D, STIXA				//Store Index Address ( A I V => )
-4E, STIXB				//Store Index Byte ( A I V => )
-4F, STIXS				//Store Index Short ( A I V => )
+* 40, LDIXI				//Load Index Int ( A I => B )
+* 41, LDIXL				//Load Index Long ( A I => B )
+* 42, LDIXF				//Load Index Float ( A I => B )
+* 43, LDIXD				//Load Index Double ( A I => B )
+* 44, STIXI				//Store Index Int ( A I V => )
+* 45, STIXL				//Store Index Long ( A I V => )
+* 46, STIXF				//Store Index Float ( A I V => )
+* 47, STIXD				//Store Index Double ( A I V => )
+* 48, LDIXSB				//Load Index Signed Byte ( A I => B )
+* 49, LDIXUB				//Load Index Unsigned Byte ( A I => B )
+* 4A, LDIXSS				//Load Index Signed Short ( A I => B )
+* 4B, LDIXUS				//Load Index Unsigned Short ( A I => B )
+* 4C, LDIXA				//Load Index Address ( A I => B )
+* 4D, STIXA				//Store Index Address ( A I V => )
+* 4E, STIXB				//Store Index Byte ( A I V => )
+* 4F, STIXS				//Store Index Short ( A I V => )
 
-Load/Store Array Index, given as a signed integer.
+** Load/Store Array Index, given as a signed integer.
 
-50 Cx, LDIXIC			//Load Index Int ( I; A => B )
-51 Cx, LDIXLC			//Load Index Long ( I; A => B )
-52 Cx, LDIXFC			//Load Index Float ( I; A => B )
-53 Cx, LDIXDC			//Load Index Double ( I; A => B )
-54 Cx, STIXIC			//Store Index Int ( I; A V => )
-55 Cx, STIXLC			//Store Index Long ( I; A V => )
-56 Cx, STIXFC			//Store Index Float ( I; A V => )
-57 Cx, STIXDC			//Store Index Double ( I; A V => )
-58 Cx, LDIXSBC			//Load Index Signed Byte ( I; A => B )
-59 Cx, LDIXUBC			//Load Index Unsigned Byte ( I; A => B )
-5A Cx, LDIXSSC			//Load Index Signed Short ( I; A => B )
-5B Cx, LDIXUSC			//Load Index Unsigned Short ( I; A => B )
-5C Cx, LDIXAC			//Load Index Address ( I; A => B )
-5D Cx, STIXAC			//Store Index Address ( I; A V => )
-5E Cx, STIXBC			//Store Index Byte ( I; A V => )
-5F Cx, STIXSC			//Store Index Short ( I; A V => )
+* 50 Cx, LDIXIC			//Load Index Int ( I; A => B )
+* 51 Cx, LDIXLC			//Load Index Long ( I; A => B )
+* 52 Cx, LDIXFC			//Load Index Float ( I; A => B )
+* 53 Cx, LDIXDC			//Load Index Double ( I; A => B )
+* 54 Cx, STIXIC			//Store Index Int ( I; A V => )
+* 55 Cx, STIXLC			//Store Index Long ( I; A V => )
+* 56 Cx, STIXFC			//Store Index Float ( I; A V => )
+* 57 Cx, STIXDC			//Store Index Double ( I; A V => )
+* 58 Cx, LDIXSBC			//Load Index Signed Byte ( I; A => B )
+* 59 Cx, LDIXUBC			//Load Index Unsigned Byte ( I; A => B )
+* 5A Cx, LDIXSSC			//Load Index Signed Short ( I; A => B )
+* 5B Cx, LDIXUSC			//Load Index Unsigned Short ( I; A => B )
+* 5C Cx, LDIXAC			//Load Index Address ( I; A => B )
+* 5D Cx, STIXAC			//Store Index Address ( I; A V => )
+* 5E Cx, STIXBC			//Store Index Byte ( I; A V => )
+* 5F Cx, STIXSC			//Store Index Short ( I; A V => )
 
-Load/Store Array Index using constant, given as a signed integer constant.
-Note that for many types of arrays, indices may be negative.
+** Load/Store Array Index using constant, given as a signed integer constant.
+** Note that for many types of arrays, indices may be negative.
 
 
 60 ZO, BINOP			//Binary Operator
