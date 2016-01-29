@@ -28,3 +28,7 @@ Block-level image data uses prediction and linear quantization.
 * Cy, Dy, YBlk8x8
 * Cu, Du, UBlk4x4
 * Cv, Dv, VBlk4x4
+
+ A B
+ C x
+ P=(3*B+3*C-2*A)/4
