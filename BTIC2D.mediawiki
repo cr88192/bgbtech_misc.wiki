@@ -32,3 +32,22 @@ Block-level image data uses prediction and linear quantization.
  A B
  C x
  P=(3*B+3*C-2*A)/4
+
+Exp Rice Table
+  0- 7  0- 7  0
+  8-11  8-15  1
+ 12-15 16-31  2
+ 16-19 32-63  3
+ ...
+
+Exponential coding with AdRice used for coefficients, with the value being sign folded. Zeroes remain special, and are used for EOB or escape-coding runs of zeroes.
+
+Use a mask table.
+* xvuy-VUYs
+* s: sticky
+* YUVyuv: indicates which components are updated.
+
+
+Block Formats
+* 0, ZigZag+DCT
+* 1, ZigZag+WHT
