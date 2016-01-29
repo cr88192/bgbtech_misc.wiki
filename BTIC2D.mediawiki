@@ -12,3 +12,19 @@ Possibility 2:
 * 0 escapes a zero run (AdRice)
 ** 0: EOB
 ** 1+: Encodes the number of zeroes.
+
+
+Possibility 2-1:
+* Store an image with 1 pixel per macroblock;
+* Colorspace is YUVDyuv;
+* DCT blocks encode pixels relative to the YUVDyuv space;
+** Y=Cy+Ly*Dy
+** U=Cu+Ly*Du+Lu
+** V=Cv+Ly*Dv+Lv
+* Add multiple block codings.
+
+Block-level image data uses prediction and linear quantization.
+* Block-Level Cmds
+* Cy, Dy, YBlk8x8
+* Cu, Du, UBlk4x4
+* Cv, Dv, VBlk4x4
