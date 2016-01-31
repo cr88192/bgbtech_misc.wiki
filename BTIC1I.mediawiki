@@ -6,12 +6,17 @@ Goals:
 
 == Canonical Block ==
 
+Canonical VQ blocks will be used as an intermediate representation during compression or decompression.
+These will be generated from pixel data during the encoding process, and will store YUV data as a center value (midpoint), as well as the difference between the minimum and maximum values.
+
+* center=(min+max)/2
+* diff=max-min
+
+
 Canonical VQ Block:
 * 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
 * Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
 ** Logically, the blocks will exist in terms of 4 big-endian 32-bit DWORDs.
-
-Canonical VQ blocks will be used as an intermediate representation during compression or decompression.
 
 Block Format 0: Y4x4x3+UV2x2x2
 * Word A
@@ -55,10 +60,65 @@ Block Format 1: Y4x4x2UV2x2x2
 ** 2=2x2x2 (U only)
 ** 3=Flat Color (Only Cy is used).
 
+Pixel Data:
+* Pixels are packed into blocks starting with the top-left corner in the high order bits.
+* They encode 2 or 3 bits encoding the value between the minimum and maximum value.
+** 0 means minimum, and 3 or 7 means maximum.
+
 
 == Bitstream ==
 
 Bitstream:
-Will use Adaptive Rice coding and an SMTF Transform.
-Pixel data will be encoded as raw bits.
+* Will use Adaptive Rice coding and an SMTF Transform.
+* Pixel data will be encoded as raw bits.
 
+
+Adaptive Rice (AdRice):
+* Will start with an initial value Rk, which in most cases will assume a starting value of 2.
+* After coding each symbol, the length of the Unary prefix (Q) will update Rk.
+** 0: if(Rk>0)Rk=Rk-1
+** 1: Rk=Rk
+** 2+: Rk=Rk+log2(Q)
+
+Adaptive Signed Rice (AdSRice):
+* The value is encoded as an AdRice value with the sign folded into the LSB (0, -1, 1, -2, 2, ...).
+
+SMTF: Swapping Move-To-Front
+* Symbols are encoded as an index into a table (I).
+* 0, Symbol at index 0 is returned, no change to table.
+* 1-31: Symbol at index I is returned, and I is swapped with I-1.
+* 32-255: Table is rotated by one position, and the new index 0 is swapped with the old index I.
+** The value which was at old index I is returned.
+
+Commands:
+* Encoded as an SMTF index into a table of command codes.
+
+
+== Colorspace ==
+
+Will use a 12-bit variant of the YCbCr colorspace.
+* 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits.
+
+Color points will be encoded as a mask index followed by any color-point values indicated by the current mask.
+* The mask will be an AdRice value, where:
+** 0, Reuse current mask value.
+** 1-256: Encodes an SMTF index into the mask table.
+
+* Each mask value will be encoded as xvuy-VUYs
+** s: Sticky, if set means the selected mask will replace the currently active mask.
+*** Otherwise, the current mask will remain unchanged.
+* YUV: indicates which of the Center components are enabled.
+* yuv: indicates which of the Diff components are enabled.
+* x is reserved and currently must be 1.
+
+The initial state of the Mask Table consists of bytes counting downwards from 255.
+
+When a color point is encoded, only the components relevant to the color point are transmitted. Components which are not part of the color point are omitted regardless of whether or not they are enabled in the mask. Of those covered by the color point, only those which are enabled are transmitted. All other components are left unchanged.
+
+Color Points:
+* YUV: Updates Center YUV.
+* YUVD: Updates Center YUV and Dy.
+* YUVDyuv: Updates Center Cyuv and Dyuv.
+
+
+== Commands ==
