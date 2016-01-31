@@ -224,11 +224,14 @@ Note that Dy will represent the direct delta, and is always positive.
 For single-axis blocks, Du and Dv are stored in relation to Dy, and thus represent a signed value. However, Du and Dv only express positive values for multi-axis blocks and so are unsigned values.
 
 Canonical VQ Block:
-* 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
+* 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 or 4:2:2 format.
 * Canonical Blocks will use a 128-bit storage, with a 4 bit tag.
 ** Logically, the blocks will exist in terms of 4 32-bit DWORDs (Little Endian).
 ** Pixel data may be narrower than the area assigned to it, in which case only the low-order N bits are used.
 ** Note that pixel data remains in MSB-first order.
+* For some image formats, it may make sense to use 192 or 256 bit blocks.
+** The 192 bit blocks will support 4:4:4 and 16-bit color depth.
+** Storing 192 bit blocks will use an average of 12 bpp.
 
 Block Format 0: Y4x4x2UV2x2x2
 * Word A:
