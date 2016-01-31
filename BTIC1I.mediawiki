@@ -96,8 +96,10 @@ Note that for each coded bitstream, the codec parameters will be reset to defaul
 
 Will use a 12-bit variant of the YCbCr colorspace.
 * 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits, ignoring the low-order bits.
+* The 12-bit space will assume a linear mapping.
 
 May also support a 16-bit colorspace.
+* For 16-bit images, the 12-bit subspace may map to bits 3-14.
 
 
 Color points will be encoded as a mask index followed by any color-point values indicated by the current mask.
@@ -366,8 +368,20 @@ Block Format 9: Pixblock4x4x3+UV4x4 (192 Bit)
 ** Bits  0-15: Pixel Data U (0-15)
 ** Bits 16-31: Pixel Data V (0-15)
 * Subformat:
-** 0=Y4x4x3+UV2x4
-** 1=Y4x4x2+UV2x4
+**  0=Flat Color (Only Cyuv is used).
+**  1=Pixblock2x2
+**  2=Pixblock2x1
+**  3=Pixblock1x2
+**  4=Pixblock4x4
+**  5=Pixblock4x2
+**  6=Pixblock2x4
+**  8=PixBlock2x2x1
+**  9=PixBlock4x4x1
+** 10=Pixblock2x2_UV2x2
+** 11=Pixblock4x4_UV2x2
+** 12=Pixblock4x4x3_UV2x2
+** 13=Pixblock4x4_UV2x4
+** 14=Pixblock4x4x3_UV2x4
 
 
 General Decoding Strategy:
