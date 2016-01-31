@@ -231,7 +231,7 @@ Canonical VQ Block:
 ** Note that pixel data remains in MSB-first order.
 * For some image formats, it may make sense to use 192 or 256 bit blocks.
 ** The 192 bit blocks will support 4:4:4 and 16-bit color depth.
-** Storing 192 bit blocks will use an average of 12 bpp.
+** Storing 192 bit blocks will use 12 bpp (vs 8 bpp for 128 bit blocks).
 
 Block Format 0: Y4x4x2UV2x2x2
 * Word A:
