@@ -4,88 +4,9 @@ Goals:
 * Keep stuff that works from 1H
 
 
-== Canonical Block ==
+== Pixel Data ==
 
-Canonical VQ blocks will be used as an intermediate representation during compression or decompression.
-These will be generated from pixel data during the encoding process, and will store YUV data as a center value (midpoint), as well as the difference between the minimum and maximum values.
-
-* center=(min+max)/2
-* diff=max-min
-
-
-Canonical VQ Block:
-* 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
-* Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
-** Logically, the blocks will exist in terms of 4 32-bit DWORDs.
-
-Block Format 0: Y4x4x2UV2x2x2
-* Word A:
-** Bits 28-31: Tag=0
-** Bits 24-27: Subformat
-** Bits 12-23: Cy (0-11)
-** Bits  0-11: Cu (0-11)
-* Word B:
-** Bits 20-31: Cv (0-11)
-** Bits  8-19: Dy (0-11)
-** Bits  0- 7: Du (4-11)
-* Word C:
-** Bits 28-31: Du (0-3)
-** Bits 16-27: Dv (0-11)
-** Bits  8-15: Pixel Data V
-** Bits  0- 7: Pixel Data U
-* Word D:
-** Bits 0-31: Pixel Data Y
-* Subformat:
-**  0=Flat Color (Only Cyuv is used).
-**  1=Pixblock2x2
-**  2=Pixblock2x1
-**  3=Pixblock1x2
-**  4=Pixblock4x4
-**  5=Pixblock4x2
-**  6=Pixblock2x4
-**  8=PixBlock2x2x1
-**  9=PixBlock4x4x1
-** 10=Pixblock2x2_UV2x2
-** 11=Pixblock4x4_UV2x2
-
-Block Format 1: Y4x4x3+UV2x2x2
-* Word A
-** Bits 28-31: 1
-** Bits 19-27: Dy (Diff Y)
-** Bits  9-18: Du (Diff U)
-** Bits  0- 8: Dv (Diff V)
-* Word B:
-** Bits 20-31: Cy (Center Y)
-** Bits 10-19: Cu (Center U)
-** Bits  0- 9: Cv (Center V)
-* Word C:
-** Bits 24-31: Pixel Data V
-** Bits 16-23: Pixel Data U
-** Bits  0-15: Pixel Data Y
-* Word D:
-** Bits 0-31: Pixel Data Y
-* Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
-* Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
-
-Block Format 2: Pixblock4x4x3
-* Word A:
-** Bits 28-31: Tag=2
-** Bits 24-27: Subformat
-** Bits 12-23: Cy (0-11)
-** Bits  0-11: Cu (0-11)
-* Word B:
-** Bits 20-31: Cv (0-11)
-** Bits  8-19: Dy (0-11)
-** Bits  0- 7: Du (4-11)
-* Word C:
-** Bits 28-31: Du (0-3)
-** Bits 16-27: Dv (0-11)
-** Bits  0-15: Pixel Data Y
-* Word D:
-** Bits 0-31: Pixel Data Y
-* Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
-* Subformat:
-** 0=4x4x3
+The logical image origin will be in the top-left corner of the frame.
 
 Pixel Data:
 * Pixels are packed into blocks starting with the top-left corner in the high order bits.
@@ -119,7 +40,6 @@ Bitstream:
 * PixelBlock data will be written as raw bits.
 * Bits will be written in MSB-first order.
 
-
 Adaptive Rice (AdRice):
 * Will start with an initial value Rk, which in most cases will assume a starting value of 2.
 * After coding each symbol, the length of the Unary prefix (Q) will update Rk.
@@ -134,10 +54,10 @@ Adaptive Signed Rice (AdSRice):
 
 SMTF: Swapping Move-To-Front
 * Symbols are encoded as an index into a table (I).
-* 0, Symbol at index 0 is returned, no change to table.
+* 0, Symbol at index 0 is returned, no change is made to the table.
 * 1-31: Symbol at index I is returned, and I is swapped with I-1.
 * 32-255: Table is rotated by one position, and the new index 0 is swapped with the old index I.
-** The value which was at old index I is returned.
+** The value which was previously in index I is returned.
 
 Commands:
 * Encoded as an SMTF index into a table of command codes (AdRice(Rcmd)).
@@ -251,3 +171,86 @@ Commands:
 * C(27), FlagID:AdSRice(Rvar)
 ** Disable Feature Flag
 
+
+== Canonical Block ==
+
+Canonical VQ blocks will be used as an intermediate representation during compression or decompression.
+These will be generated from pixel data during the encoding process, and will store YUV data as a center value (midpoint), as well as the difference between the minimum and maximum values.
+
+* center=(min+max)/2
+* diff=max-min
+
+
+Canonical VQ Block:
+* 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
+* Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
+** Logically, the blocks will exist in terms of 4 32-bit DWORDs.
+
+Block Format 0: Y4x4x2UV2x2x2
+* Word A:
+** Bits 28-31: Tag=0
+** Bits 24-27: Subformat
+** Bits 12-23: Cy (0-11)
+** Bits  0-11: Cu (0-11)
+* Word B:
+** Bits 20-31: Cv (0-11)
+** Bits  8-19: Dy (0-11)
+** Bits  0- 7: Du (4-11)
+* Word C:
+** Bits 28-31: Du (0-3)
+** Bits 16-27: Dv (0-11)
+** Bits  8-15: Pixel Data V
+** Bits  0- 7: Pixel Data U
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Subformat:
+**  0=Flat Color (Only Cyuv is used).
+**  1=Pixblock2x2
+**  2=Pixblock2x1
+**  3=Pixblock1x2
+**  4=Pixblock4x4
+**  5=Pixblock4x2
+**  6=Pixblock2x4
+**  8=PixBlock2x2x1
+**  9=PixBlock4x4x1
+** 10=Pixblock2x2_UV2x2
+** 11=Pixblock4x4_UV2x2
+
+Block Format 1: Y4x4x3+UV2x2x2
+* Word A
+** Bits 28-31: 1
+** Bits 19-27: Dy (Diff Y)
+** Bits  9-18: Du (Diff U)
+** Bits  0- 8: Dv (Diff V)
+* Word B:
+** Bits 20-31: Cy (Center Y)
+** Bits 10-19: Cu (Center U)
+** Bits  0- 9: Cv (Center V)
+* Word C:
+** Bits 24-31: Pixel Data V
+** Bits 16-23: Pixel Data U
+** Bits  0-15: Pixel Data Y
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
+
+Block Format 2: Pixblock4x4x3
+* Word A:
+** Bits 28-31: Tag=2
+** Bits 24-27: Subformat
+** Bits 12-23: Cy (0-11)
+** Bits  0-11: Cu (0-11)
+* Word B:
+** Bits 20-31: Cv (0-11)
+** Bits  8-19: Dy (0-11)
+** Bits  0- 7: Du (4-11)
+* Word C:
+** Bits 28-31: Du (0-3)
+** Bits 16-27: Dv (0-11)
+** Bits  0-15: Pixel Data Y
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Subformat:
+** 0=4x4x3
