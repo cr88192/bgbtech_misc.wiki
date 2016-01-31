@@ -9,11 +9,11 @@ Goals:
 The logical image origin will be in the top-left corner of the frame.
 
 Pixel Data:
-* Pixels are packed into blocks starting with the top-left corner in the high order bits.
-* They encode 1, 2, or 3 bits encoding the value between the minimum and maximum value.
-* 1bpp: 0=min, 1=max
-* 2bpp: 0=min, 1=2/3*min+1/3*max, 2=1/3*min+2/3*max, 3=max
-* 3bpp: 0=min, 1=6/7*min+1/7*max, 2=5/7*min+2/7*max, ..., 7=max
+* Pixels are packed into blocks starting with the top-left corner of a block in the high order bits.
+* They encode pixels as 1, 2, or 3 bits encoding the value between the minimum and maximum value.
+** 1bpp: 0=min, 1=max
+** 2bpp: 0=min, 1=2/3*min+1/3*max, 2=1/3*min+2/3*max, 3=max
+** 3bpp: 0=min, 1=6/7*min+1/7*max, 2=5/7*min+2/7*max, ..., 7=max
 
 * Pixblock2x2: 2x2x2bpp (4 pixels at 2bpp, 8 bits)
 * Pixblock2x1: 2x1x2bpp (2 pixels at 2bpp, 4 bits)
@@ -29,8 +29,15 @@ Pixel Data:
 * Pixblock2x2_UV2x2: 2x2x2bpp for Y, U, and V (24 bits)
 * Pixblock4x4_UV2x2: 4x4x2bpp for Y, 2x2x2bpp for U and V (48 bits)
 * Pixblock4x4x3_UV2x2: 4x4x3bpp for Y, 2x2x2bpp for U and V (64 bits)
-* Pixblock4x4x3_UV4x4: 4x4x2bpp for Y, 4x4x2bpp for U and V (96 bits)
-** This pixel block could not be encoded within the canonical format given above.
+* Pixblock4x4x3_UV4x4 (Unused): 4x4x2bpp for Y, 4x4x2bpp for U and V (96 bits)
+
+
+== Packaging ==
+
+Currently, a small subset of the BTIC TLV Format is used:
+* 0xE1, length:WORD24, data:BYTE[length-4]
+
+Use of other tags will fall outside this spec.
 
 
 == Bitstream ==
@@ -52,6 +59,9 @@ Adaptive Rice (AdRice):
 Adaptive Signed Rice (AdSRice):
 * The value is encoded as an AdRice value with the sign folded into the LSB (0, -1, 1, -2, 2, ...).
 
+Note that in most cases, it is possible to reduce the AdRice decoding and context update to a single table lookup, allowing speed on-par with static Huffman, but with fully static tables (allowing keeping the tables in ROM).
+
+
 SMTF: Swapping Move-To-Front
 * Symbols are encoded as an index into a table (I).
 * 0, Symbol at index 0 is returned, no change is made to the table.
@@ -66,7 +76,10 @@ Commands:
 * XY offsets will be AdSRice(RxyOffs)
 
 
-== Colorspace ==
+Note that for each coded bitstream, the codec parameters will be reset to default values. This means resetting Rk parameters, resetting SMTF tables, ...
+
+
+== Color Vectors ==
 
 Will use a 12-bit variant of the YCbCr colorspace.
 * 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits.
@@ -83,9 +96,9 @@ Color points will be encoded as a mask index followed by any color-point values 
 * yuv: indicates which of the Diff components are enabled.
 * x is reserved and currently must be 1.
 
-The initial state of the Mask Table consists of bytes counting downwards from 255.
+The initial state of the Mask Table consists of bytes counting downwards from 255, and the default mask value consists of all components being enabled.
 
-When a color point is encoded, only the components relevant to the color point are transmitted. Components which are not part of the color point are omitted regardless of whether or not they are enabled in the mask. Of those covered by the color point, only those which are enabled are transmitted. All other components are left unchanged.
+When a color point is encoded, only the components relevant to the color point are transmitted. Components which are not part of the color point are omitted regardless of whether or not they are enabled in the mask. Of those present in the color point, only those which are enabled are transmitted. All other components are left unchanged.
 
 Color Points:
 * YUV: Updates Center YUV.
@@ -101,6 +114,12 @@ Within a color point, each component is encoded as a quantized difference from t
 * dDv:AdSRice(Rduv)
 
 When the color point is decoded, the vector is scaled by the delta quantization vector and added to the current color vector.
+
+The exact treatment of the color vector will depend on the block type it is applied to.
+
+For blocks which only have a Y pixel data, the color vector will be treated as if it encodes a pair of endpoints. The pixel data will thus interpolate between the pair of endpoints.
+
+For blocks with U and V pixel data Y, U, and V are interpolated independently, and thus effectively represent a bounding box within the colorspace.
 
 
 == Commands ==
@@ -180,6 +199,10 @@ These will be generated from pixel data during the encoding process, and will st
 * center=(min+max)/2
 * diff=max-min
 
+The exact format or capabilities of this block representation will be implementation dependent.
+
+Note that Dy will represent the direct delta, and is always positive.
+For single-axis blocks, Du and Dv are stored in relation to Dy, and thus represent a signed value. However, Du and Dv only express positive values for multi-axis blocks and so are unsigned values.
 
 Canonical VQ Block:
 * 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
@@ -257,6 +280,9 @@ Block Format 2: Pixblock4x4x3
 * Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
 * Subformat:
 ** 0=4x4x3
+
+Larger block types may be supported with the use of 192 or 256 bit blocks.
+
 
 General Decoding Strategy:
 * Unpack color points into arrays;
