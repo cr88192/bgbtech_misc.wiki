@@ -1,0 +1,64 @@
+Goals:
+* Simpler design than BTIC1H
+* Higher bit depth
+* Keep stuff that works from 1H
+
+
+== Canonical Block ==
+
+Canonical VQ Block:
+* 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
+* Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
+** Logically, the blocks will exist in terms of 4 big-endian 32-bit DWORDs.
+
+Canonical VQ blocks will be used as an intermediate representation during compression or decompression.
+
+Block Format 0: Y4x4x3+UV2x2x2
+* Word A
+** Bits 28-31: 0
+** Bits 19-27: Dy (Diff Y)
+** Bits  9-18: Du (Diff U)
+** Bits  0- 8: Dv (Diff V)
+* Word B:
+** Bits 20-31: Cy (Center Y)
+** Bits 10-19: Cu (Center U)
+** Bits  0- 9: Cv (Center V)
+* Word C:
+** Bits 24-31: Pixel Data V
+** Bits 16-23: Pixel Data U
+** Bits  0-15: Pixel Data Y
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
+
+Block Format 1: Y4x4x2UV2x2x2
+* Word A:
+** Bits 28-31: Tag=1
+** Bits 24-27: Subformat
+** Bits 12-23: Cy (0-11)
+** Bits  0-11: Cu (0-11)
+* Word B:
+** Bits 20-31: Cv (0-11)
+** Bits  8-19: Dy (0-11)
+** Bits  0- 7: Du (4-11)
+* Word C:
+** Bits 28-31: Du (0-3)
+** Bits 16-27: Dv (0-11)
+** Bits  8-15: Pixel Data V
+** Bits  0- 7: Pixel Data U
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Subformat:
+** 0=Y4x4x2UV2x2x2
+** 1=4x4x2 (Y Only, Y also interpolates U and V)
+** 2=2x2x2 (U only)
+** 3=Flat Color (Only Cy is used).
+
+
+== Bitstream ==
+
+Bitstream:
+Will use Adaptive Rice coding and an SMTF Transform.
+Pixel data will be encoded as raw bits.
+
