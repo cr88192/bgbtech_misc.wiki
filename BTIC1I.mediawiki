@@ -139,10 +139,10 @@ Commands:
 * C(0A) DeltaYUVDyuv, Pixblock2x2_UV2x2
 * C(0B) DeltaYUVDyuv, Pixblock4x4_UV2x2
 * C(0C) DeltaYUVDyuv, Pixblock4x4x3_UV2x2
-
-* C(0D) Reserved
-* C(0E) Reserved
-* C(0F) Reserved
+* C(0D) DeltaYUVDyuv, Pixblock4x4_UV2x4
+* C(0E) DeltaYUVDyuv, Pixblock4x4_UV4x4
+* C(0F) DeltaYUVDyuv, Pixblock4x4x3_UV4x4
+** Color Vector followed by pixel block.
 
 * C(10) RunCount
 ** Run of blocks consisting of a span of a single color.
@@ -159,13 +159,10 @@ Commands:
 * C(1A) RunCount, PixelBlock2x2_UV2x2*RunCount
 * C(1B) RunCount, PixelBlock4x4_UV2x2*RunCount
 * C(1C) RunCount, PixelBlock4x4x3_UV2x2*RunCount
-** Run of blocks with reusing prior color.
-
-* C(1E) RunCount, DeltaYUV*RunCount
-** Run of flat-color blocks. This is encoded as a sequence of color vectors with a single color vector per block.
-
-* C(1F) RunCount, Command, BlockData*RunCount
-** Run of a sequence of blocks, with the command indicating the block type.
+* C(1D) RunCount, Pixblock4x4_UV2x4*RunCount
+* C(1E) RunCount, Pixblock4x4_UV4x4*RunCount
+* C(1F) RunCount, Pixblock4x4x3_UV4x4*RunCount
+** Run of blocks with reusing prior color vector.
 
 * C(20) End Of Data
 ** Logical end of bitstream data. For multi-segment images, indicates the end of the current segment.
@@ -181,14 +178,18 @@ Commands:
 ** Set Parameter (Signed Integer)
 * C(24), Var:AdSRice(Rvar), IdxBase:AdRice(Rcnt), ParmCount:AdRice(Rcnt), Val:AdSRice(Rval)[ParmCount]
 ** Set Parameter (Signed Int Vector)
-
 * C(25) (QfDeltaCy,QfDeltaCu,QfDeltaCv,QfDeltaDy,QfDeltaDu,QfDeltaDv):AdRice(Rqf)
 ** Update delta quantization factors.
-
 * C(26), FlagID:AdSRice(Rvar)
 ** Enable Feature Flag
 * C(27), FlagID:AdSRice(Rvar)
 ** Disable Feature Flag
+
+* C(28) RunCount, DeltaYUV*RunCount
+** Run of flat-color blocks. This is encoded as a sequence of color vectors with a single color vector per block.
+* C(29) RunCount, Command, BlockData*RunCount
+** Run of a sequence of blocks, with the command indicating the block type.
+
 
 
 == Canonical Block (Informative Only) ==
