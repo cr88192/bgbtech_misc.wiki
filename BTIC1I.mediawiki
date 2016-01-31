@@ -336,7 +336,7 @@ General Decoding Strategy:
 * Select appropriate color values from arrays.
 
 General Encoding strategy:
-* Gather pixel data into YUV420 form;
+* Gather pixel data into YUV format;
 * Find relevant minimum and maximum values for the block;
 * Use value ranges and heuristics to choose a sane block format;
-* Do some fixed-point math to produce output blocks.
+* Do some fixed-point math and similar to produce output blocks.
