@@ -16,11 +16,41 @@ These will be generated from pixel data during the encoding process, and will st
 Canonical VQ Block:
 * 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
 * Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
-** Logically, the blocks will exist in terms of 4 big-endian 32-bit DWORDs.
+** Logically, the blocks will exist in terms of 4 32-bit DWORDs.
 
-Block Format 0: Y4x4x3+UV2x2x2
+Block Format 0: Y4x4x2UV2x2x2
+* Word A:
+** Bits 28-31: Tag=0
+** Bits 24-27: Subformat
+** Bits 12-23: Cy (0-11)
+** Bits  0-11: Cu (0-11)
+* Word B:
+** Bits 20-31: Cv (0-11)
+** Bits  8-19: Dy (0-11)
+** Bits  0- 7: Du (4-11)
+* Word C:
+** Bits 28-31: Du (0-3)
+** Bits 16-27: Dv (0-11)
+** Bits  8-15: Pixel Data V
+** Bits  0- 7: Pixel Data U
+* Word D:
+** Bits 0-31: Pixel Data Y
+* Subformat:
+**  0=Flat Color (Only Cyuv is used).
+**  1=Pixblock2x2
+**  2=Pixblock2x1
+**  3=Pixblock1x2
+**  4=Pixblock4x4
+**  5=Pixblock4x2
+**  6=Pixblock2x4
+**  8=PixBlock2x2x1
+**  9=PixBlock4x4x1
+** 10=Pixblock2x2_UV2x2
+** 11=Pixblock4x4_UV2x2
+
+Block Format 1: Y4x4x3+UV2x2x2
 * Word A
-** Bits 28-31: 0
+** Bits 28-31: 1
 ** Bits 19-27: Dy (Diff Y)
 ** Bits  9-18: Du (Diff U)
 ** Bits  0- 8: Dv (Diff V)
@@ -37,9 +67,9 @@ Block Format 0: Y4x4x3+UV2x2x2
 * Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
 * Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
 
-Block Format 1: Y4x4x2UV2x2x2
+Block Format 2: Pixblock4x4x3
 * Word A:
-** Bits 28-31: Tag=1
+** Bits 28-31: Tag=2
 ** Bits 24-27: Subformat
 ** Bits 12-23: Cy (0-11)
 ** Bits  0-11: Cu (0-11)
@@ -50,15 +80,11 @@ Block Format 1: Y4x4x2UV2x2x2
 * Word C:
 ** Bits 28-31: Du (0-3)
 ** Bits 16-27: Dv (0-11)
-** Bits  8-15: Pixel Data V
-** Bits  0- 7: Pixel Data U
+** Bits  0-15: Pixel Data Y
 * Word D:
 ** Bits 0-31: Pixel Data Y
-* Subformat:
-** 0=Y4x4x2UV2x2x2
-** 1=4x4x2 (Y Only, Y also interpolates U and V)
-** 2=2x2x2 (U only)
-** 3=Flat Color (Only Cy is used).
+* Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+
 
 Pixel Data:
 * Pixels are packed into blocks starting with the top-left corner in the high order bits.
@@ -86,7 +112,8 @@ Pixel Data:
 
 Bitstream:
 * Will use Adaptive Rice coding and an SMTF Transform.
-* Pixel data will be encoded as raw bits.
+* PixelBlock data will be written as raw bits.
+* Bits will be written in MSB-first order.
 
 
 Adaptive Rice (AdRice):
@@ -95,6 +122,8 @@ Adaptive Rice (AdRice):
 ** 0: if(Rk>0)Rk=Rk-1
 ** 1: Rk=Rk
 ** 2+: Rk=Rk+log2(Q)
+** Rk limited to a value of 15.
+* AdRice(Rctx), Notation will indicate the context used.
 
 Adaptive Signed Rice (AdSRice):
 * The value is encoded as an AdRice value with the sign folded into the LSB (0, -1, 1, -2, 2, ...).
@@ -107,7 +136,8 @@ SMTF: Swapping Move-To-Front
 ** The value which was at old index I is returned.
 
 Commands:
-* Encoded as an SMTF index into a table of command codes.
+* Encoded as an SMTF index into a table of command codes (AdRice(Rcmd)).
+* Coded image data will consist primarily of a sequence of commands which will rebuild the current image buffer.
 
 
 == Colorspace ==
@@ -116,7 +146,7 @@ Will use a 12-bit variant of the YCbCr colorspace.
 * 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits.
 
 Color points will be encoded as a mask index followed by any color-point values indicated by the current mask.
-* The mask will be an AdRice value, where:
+* The mask will be an AdRice(Rmask) value, where:
 ** 0, Reuse current mask value.
 ** 1-256: Encodes an SMTF index into the mask table.
 
@@ -137,6 +167,12 @@ Color Points:
 * YUVDyuv: Updates Center Cyuv and Dyuv.
 
 Within a color point, each component is encoded as a difference from the prior value for that component.
+* dCy:AdSRice(Rcy)
+* dCu:AdSRice(Rcuv)
+* dCv:AdSRice(Rcuv)
+* dDy:AdSRice(Rdy)
+* dDu:AdSRice(Rduv)
+* dDv:AdSRice(Rduv)
 
 
 == Commands ==
@@ -157,8 +193,8 @@ Commands:
 * C(0B), Reserved
 * C(0C) DeltaYUVDyuv, Pixblock2x2_UV2x2
 * C(0D) DeltaYUVDyuv, Pixblock4x4_UV2x2
-* C(0E) DeltaYUVDyuv, Pixblock4x4x3_UV4x4
-* C(0F) DeltaYUVDyuv, Pixblock4x4x3_UV2x2
+* C(0E) DeltaYUVDyuv, Pixblock4x4x3_UV2x2
+* C(0F) DeltaYUVDyuv, Pixblock4x4x3_UV4x4
 
 * C(10) RunCount
 ** Run of blocks repeating a single color.
@@ -170,9 +206,6 @@ Commands:
 * C(15) RunCount, PixelBlock4x2*RunCount
 * C(16) RunCount, PixelBlock2x4*RunCount
 * C(17) RunCount, PixelBlock4x4x3*RunCount
-** Run of blocks with reusing prior color.
-** Note: YUVD or YUVDyuv depending on prior block.
-
 * C(18) RunCount, PixelBlock2x2x1*RunCount
 * C(19) RunCount, PixelBlock4x4x1*RunCount
 ** Run of blocks with reusing prior color (1bpp).
@@ -185,8 +218,8 @@ Commands:
 
 * C(1C) RunCount, PixelBlock2x2_UV2x2*RunCount
 * C(1D) RunCount, PixelBlock4x4_UV2x2*RunCount
-* C(1E) RunCount, PixelBlock4x4x3_UV4x4*RunCount
-* C(1F) RunCount, PixelBlock4x4x3_UV2x2*RunCount
+* C(1E) RunCount, PixelBlock4x4x3_UV2x2*RunCount
+* C(1F) RunCount, PixelBlock4x4x3_UV4x4*RunCount
 
 * C(20) End Of Data
 ** Logical end of bitstream data. For multi-segment images, indicates the end of the current segment.
