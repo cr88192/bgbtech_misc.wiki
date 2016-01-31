@@ -172,7 +172,7 @@ Commands:
 ** Disable Feature Flag
 
 
-== Canonical Block ==
+== Canonical Block (Informative Only) ==
 
 Canonical VQ blocks may be used as an intermediate representation during compression or decompression.
 These will be generated from pixel data during the encoding process, and will store YUV data as a center value (midpoint), as well as the difference between the minimum and maximum values.
@@ -183,25 +183,26 @@ These will be generated from pixel data during the encoding process, and will st
 
 Canonical VQ Block:
 * 4x4 pixels, with 2x2 for U and V data, for a nominal 4x4 block in 4:2:0 format.
-* Canonical Blocks will use a 128-bit storage, with a 4 bit tag (high 4 bits of first DWORD).
-** Logically, the blocks will exist in terms of 4 32-bit DWORDs.
+* Canonical Blocks will use a 128-bit storage, with a 4 bit tag.
+** Logically, the blocks will exist in terms of 4 32-bit DWORDs (Little Endian).
 ** Pixel data may be narrower than the area assigned to it, in which case only the low-order N bits are used.
+** Note that pixel data remains in MSB-first order.
 
 Block Format 0: Y4x4x2UV2x2x2
 * Word A:
-** Bits 28-31: Tag=0
-** Bits 24-27: Subformat
-** Bits 12-23: Cy (0-11)
-** Bits  0-11: Cu (0-11)
+** Bits  0- 3: Tag=0
+** Bits  4- 7: Subformat
+** Bits  8-19: Cy (0-11)
+** Bits 20-31: Cu (0-11)
 * Word B:
-** Bits 20-31: Cv (0-11)
-** Bits  8-19: Dy (0-11)
-** Bits  0- 7: Du (4-11)
+** Bits  0-11: Cv (0-11)
+** Bits 12-23: Dy (0-11)
+** Bits 24-31: Du (0-7)
 * Word C:
-** Bits 28-31: Du (0-3)
-** Bits 16-27: Dv (0-11)
-** Bits  8-15: Pixel Data V
-** Bits  0- 7: Pixel Data U
+** Bits  0- 3: Du (8-11)
+** Bits  4-15: Dv (0-11)
+** Bits 16-23: Pixel Data U
+** Bits 24-31: Pixel Data V
 * Word D:
 ** Bits 0-31: Pixel Data Y
 * Subformat:
@@ -219,39 +220,43 @@ Block Format 0: Y4x4x2UV2x2x2
 
 Block Format 1: Y4x4x3+UV2x2x2
 * Word A
-** Bits 28-31: 1
-** Bits 19-27: Dy (Diff Y)
-** Bits  9-18: Du (Diff U)
-** Bits  0- 8: Dv (Diff V)
+** Bits  0- 3: Tag=1
+** Bits  4-13: Cy (Center Y, 2-11)
+** Bits 14-23: Cu (Center U, 2-11)
+** Bits 24-31: Cv (Center V, 2- 9)
 * Word B:
-** Bits 20-31: Cy (Center Y)
-** Bits 10-19: Cu (Center U)
-** Bits  0- 9: Cv (Center V)
+** Bits  0- 1: Cv (Center V, 10/11)
+** Bits  2-11: Dy (Diff Y, 2-11)
+** Bits 12-21: Du (Diff U, 2-11)
+** Bits 22-31: Dv (Diff V, 2-11)
 * Word C:
-** Bits 24-31: Pixel Data V
-** Bits 16-23: Pixel Data U
-** Bits  0-15: Pixel Data Y
+** Bits  0- 7: Pixel Data U
+** Bits  8-15: Pixel Data V
+** Bits 16-31: Pixel Data Y (0-15)
 * Word D:
-** Bits 0-31: Pixel Data Y
+** Bits 0-31: Pixel Data Y (16-47)
 * Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
 * Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
 
 Block Format 2: Pixblock4x4x3
 * Word A:
-** Bits 28-31: Tag=2
-** Bits 24-27: Subformat
-** Bits 12-23: Cy (0-11)
-** Bits  0-11: Cu (0-11)
+** Bits  0- 3: Tag=2
+** Bits  4- 7: Subformat
+** Bits  8-19: Cy (0-11)
+** Bits 20-31: Cu (0-11)
 * Word B:
-** Bits 20-31: Cv (0-11)
-** Bits  8-19: Dy (0-11)
-** Bits  0- 7: Du (4-11)
+** Bits  0-11: Cv (0-11)
+** Bits 12-23: Dy (0-11)
+** Bits 24-31: Du (0- 7)
 * Word C:
-** Bits 28-31: Du (0-3)
-** Bits 16-27: Dv (0-11)
-** Bits  0-15: Pixel Data Y
+** Bits  0- 3: Du (8-11)
+** Bits  4-15: Dv (0-11)
+** Bits 16-31: Pixel Data Y (0-15)
 * Word D:
-** Bits 0-31: Pixel Data Y
+** Bits  0-31: Pixel Data Y (16-47)
 * Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
 * Subformat:
 ** 0=4x4x3
+
+General Decoding Strategy:
+* Unpack color points into arrays;
