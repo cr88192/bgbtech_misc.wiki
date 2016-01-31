@@ -36,8 +36,15 @@ Pixel Data:
 
 == Packaging ==
 
-Currently, a small subset of the BTIC TLV Format is used:
+Currently, a variant of the BTIC TLV Format is used:
 * 0xE1, length:WORD24, data:BYTE[length-4]
+** Image Data
+* 0xE2, length:BYTE, data:BYTE[length-2]
+** Image Data
+* 0xE3, length:WORD24, tag:TWOCC, data:BYTE[length-6]
+** Tag identified with TWOCC
+* 0xE4, length:WORD24, tag:FOURCC, data:BYTE[length-8]
+** Tag identified with FOURCC
 
 Use of other tags will fall outside this spec.
 
@@ -61,7 +68,11 @@ Adaptive Rice (AdRice):
 Adaptive Signed Rice (AdSRice):
 * The value is encoded as an AdRice value with the sign folded into the LSB (0, -1, 1, -2, 2, ...).
 
-Note that in most cases, it is possible to reduce the AdRice decoding and context update to a single table lookup, allowing speed on-par with static Huffman, but with fully static tables (allowing keeping the tables in ROM).
+Note that for the majority of symbols, it is possible to reduce the AdRice decoding and context update to a single table lookup, allowing speed on-par with static Huffman, but with fully static tables (allowing keeping the tables in ROM).
+
+Length Limiting Escape Case:
+* If Q exceeds 8
+** Encode a suffix of 8+(Q-8)*4 bits, which encodes the value.
 
 
 SMTF: Swapping Move-To-Front
@@ -84,7 +95,10 @@ Note that for each coded bitstream, the codec parameters will be reset to defaul
 == Color Vectors ==
 
 Will use a 12-bit variant of the YCbCr colorspace.
-* 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits.
+* 10 and 8 bit LDR images may be encoded by sticking them in the high-order bits, ignoring the low-order bits.
+
+May also support a 16-bit colorspace.
+
 
 Color points will be encoded as a mask index followed by any color-point values indicated by the current mask.
 * The mask will be an AdRice(Rmask) value, where:
@@ -307,7 +321,7 @@ Larger block types may be supported with the use of 192 or 256 bit blocks.
 
 Block Format 8: Pixblock4x4x3+UV4x4 (192 Bit)
 * Word A:
-** Bits  0- 3: Tag=4
+** Bits  0- 3: Tag=8
 ** Bits  4- 7: Subformat
 ** Bits  8-19: Cy (0-11)
 ** Bits 20-31: Cu (0-11)
@@ -329,6 +343,31 @@ Block Format 8: Pixblock4x4x3+UV4x4 (192 Bit)
 * Subformat:
 ** 0=Y4x4x3+UV4x4
 ** 1=Y4x4x2+UV4x4
+
+Block Format 9: Pixblock4x4x3+UV4x4 (192 Bit)
+* Word A:
+** Bits  0- 3: Tag=9
+** Bits  4- 7: Subformat
+** Bits  8-15: Reserved
+** Bits 16-31: Cy (0-15)
+* Word B:
+** Bits  0-15: Cu (0-15)
+** Bits 16-31: Cv (0-15)
+* Word C:
+** Bits  0-15: Dy (0-15)
+** Bits 16-31: Du (0-15)
+* Word D:
+** Bits  0-15: Dv (0-15)
+** Bits 16-31: Pixel Data Y (0-15)
+* Word E:
+** Bits  0-31: Pixel Data Y (16-47)
+* Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Word F:
+** Bits  0-15: Pixel Data U (0-15)
+** Bits 16-31: Pixel Data V (0-15)
+* Subformat:
+** 0=Y4x4x3+UV2x4
+** 1=Y4x4x2+UV2x4
 
 
 General Decoding Strategy:
