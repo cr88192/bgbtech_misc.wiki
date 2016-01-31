@@ -84,12 +84,15 @@ Block Format 2: Pixblock4x4x3
 * Word D:
 ** Bits 0-31: Pixel Data Y
 * Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
-
+* Subformat:
+** 0=4x4x3
 
 Pixel Data:
 * Pixels are packed into blocks starting with the top-left corner in the high order bits.
-* They encode 2 or 3 bits encoding the value between the minimum and maximum value.
-** 0 means minimum, and 3 or 7 means maximum.
+* They encode 1, 2, or 3 bits encoding the value between the minimum and maximum value.
+* 1bpp: 0=min, 1=max
+* 2bpp: 0=min, 1=2/3*min+1/3*max, 2=1/3*min+2/3*max, 3=max
+* 3bpp: 0=min, 1=6/7*min+1/7*max, 2=5/7*min+2/7*max, ..., 7=max
 
 * Pixblock2x2: 2x2x2bpp (4 pixels at 2bpp, 8 bits)
 * Pixblock2x1: 2x1x2bpp (2 pixels at 2bpp, 4 bits)
@@ -104,8 +107,9 @@ Pixel Data:
 
 * Pixblock2x2_UV2x2: 2x2x2bpp for Y, U, and V (24 bits)
 * Pixblock4x4_UV2x2: 4x4x2bpp for Y, 2x2x2bpp for U and V (48 bits)
-* Pixblock4x4x3_UV4x4: 4x4x2bpp for Y, 4x4x2bpp for U and V (96 bits)
 * Pixblock4x4x3_UV2x2: 4x4x3bpp for Y, 2x2x2bpp for U and V (64 bits)
+* Pixblock4x4x3_UV4x4: 4x4x2bpp for Y, 4x4x2bpp for U and V (96 bits)
+** This pixel block could not be encoded within the canonical format given above.
 
 
 == Bitstream ==
@@ -138,6 +142,8 @@ SMTF: Swapping Move-To-Front
 Commands:
 * Encoded as an SMTF index into a table of command codes (AdRice(Rcmd)).
 * Coded image data will consist primarily of a sequence of commands which will rebuild the current image buffer.
+* Many commands will use a count, which will be encoded as AdRice(Rcnt).
+* XY offsets will be AdSRice(RxyOffs)
 
 
 == Colorspace ==
@@ -166,13 +172,15 @@ Color Points:
 * YUVD: Updates Center YUV and Dy.
 * YUVDyuv: Updates Center Cyuv and Dyuv.
 
-Within a color point, each component is encoded as a difference from the prior value for that component.
+Within a color point, each component is encoded as a quantized difference from the prior value for that component.
 * dCy:AdSRice(Rcy)
 * dCu:AdSRice(Rcuv)
 * dCv:AdSRice(Rcuv)
 * dDy:AdSRice(Rdy)
 * dDu:AdSRice(Rduv)
 * dDv:AdSRice(Rduv)
+
+When the color point is decoded, the vector is scaled by the delta quantization vector and added to the current color vector.
 
 
 == Commands ==
@@ -189,15 +197,16 @@ Commands:
 * C(07) DeltaYUVDyuv, Pixblock4x4x3
 * C(08) DeltaYUVDyuv, PixBlock2x2x1
 * C(09) DeltaYUVDyuv, PixBlock4x4x1
-* C(0A), Reserved
-* C(0B), Reserved
-* C(0C) DeltaYUVDyuv, Pixblock2x2_UV2x2
-* C(0D) DeltaYUVDyuv, Pixblock4x4_UV2x2
-* C(0E) DeltaYUVDyuv, Pixblock4x4x3_UV2x2
-* C(0F) DeltaYUVDyuv, Pixblock4x4x3_UV4x4
+* C(0A) DeltaYUVDyuv, Pixblock2x2_UV2x2
+* C(0B) DeltaYUVDyuv, Pixblock4x4_UV2x2
+* C(0C) DeltaYUVDyuv, Pixblock4x4x3_UV2x2
+
+* C(0D) Reserved
+* C(0E) Reserved
+* C(0F) Reserved
 
 * C(10) RunCount
-** Run of blocks repeating a single color.
+** Run of blocks consisting of a span of a single color.
 
 * C(11) RunCount, PixelBlock2x2*RunCount
 * C(12) RunCount, PixelBlock2x1*RunCount
@@ -208,37 +217,37 @@ Commands:
 * C(17) RunCount, PixelBlock4x4x3*RunCount
 * C(18) RunCount, PixelBlock2x2x1*RunCount
 * C(19) RunCount, PixelBlock4x4x1*RunCount
-** Run of blocks with reusing prior color (1bpp).
+* C(1A) RunCount, PixelBlock2x2_UV2x2*RunCount
+* C(1B) RunCount, PixelBlock4x4_UV2x2*RunCount
+* C(1C) RunCount, PixelBlock4x4x3_UV2x2*RunCount
+** Run of blocks with reusing prior color.
 
-* C(1A) QfDeltaYUVDyuv
-** Update delta quantization factors.
+* C(1E) RunCount, DeltaYUV*RunCount
+** Run of flat-color blocks. This is encoded as a sequence of color vectors with a single color vector per block.
 
-* C(1B) RunCount, DeltaYUV*RunCount
-** Run of flat-color blocks.
-
-* C(1C) RunCount, PixelBlock2x2_UV2x2*RunCount
-* C(1D) RunCount, PixelBlock4x4_UV2x2*RunCount
-* C(1E) RunCount, PixelBlock4x4x3_UV2x2*RunCount
-* C(1F) RunCount, PixelBlock4x4x3_UV4x4*RunCount
+* C(1F) RunCount, Command, BlockData*RunCount
+** Run of a sequence of blocks, with the command indicating the block type.
 
 * C(20) End Of Data
 ** Logical end of bitstream data. For multi-segment images, indicates the end of the current segment.
 ** Any subsequent data in the message lump is to be ignored.
 
 * C(21) RunCount
-** Skip, Blocks are copied from the prior frame
+** Skip, Blocks are copied from the same position in the prior frame.
 * C(22) RunCount, XOffset, YOffset
 ** Skip+Translate, Blocks are copied from the prior frame.
 ** Offsets indicate the source position in blocks relative to the current block.
 
-* C(23), Var, Val
+* C(23), Var:AdSRice(Rvar), Val:AdSRice(Rval)
 ** Set Parameter (Signed Integer)
-* C(24), Var, IxB, ParmCount, Val[ParmCount]
+* C(24), Var:AdSRice(Rvar), IdxBase:AdRice(Rcnt), ParmCount:AdRice(Rcnt), Val:AdSRice(Rval)[ParmCount]
 ** Set Parameter (Signed Int Vector)
-* C(25), Reserved
 
-* C(26), FlagID
+* C(25) (QfDeltaCy,QfDeltaCu,QfDeltaCv,QfDeltaDy,QfDeltaDu,QfDeltaDv):AdRice(Rqf)
+** Update delta quantization factors.
+
+* C(26), FlagID:AdSRice(Rvar)
 ** Enable Feature Flag
-* C(27), FlagID
+* C(27), FlagID:AdSRice(Rvar)
 ** Disable Feature Flag
 
