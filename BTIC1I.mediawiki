@@ -284,7 +284,51 @@ Block Format 2: Pixblock4x4x3
 * Subformat:
 ** 0=4x4x3
 
+Block Format 3: Y4x4x2+UV2x4x2
+* Word A
+** Bits  0- 3: Tag=3
+** Bits  4-13: Cy (Center Y, 2-11)
+** Bits 14-23: Cu (Center U, 2-11)
+** Bits 24-31: Cv (Center V, 2- 9)
+* Word B:
+** Bits  0- 1: Cv (Center V, 10/11)
+** Bits  2-11: Dy (Diff Y, 2-11)
+** Bits 12-21: Du (Diff U, 2-11)
+** Bits 22-31: Dv (Diff V, 2-11)
+* Word C:
+** Bits  0-15: Pixel Data U
+** Bits 16-31: Pixel Data V
+* Word D:
+** Bits 0-31: Pixel Data Y (0-31)
+* Pixel Y data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Pixel U and V data will be a 2x2 pixel block at 2 bits per pixel.
+
 Larger block types may be supported with the use of 192 or 256 bit blocks.
+
+Block Format 8: Pixblock4x4x3+UV4x4 (192 Bit)
+* Word A:
+** Bits  0- 3: Tag=4
+** Bits  4- 7: Subformat
+** Bits  8-19: Cy (0-11)
+** Bits 20-31: Cu (0-11)
+* Word B:
+** Bits  0-11: Cv (0-11)
+** Bits 12-23: Dy (0-11)
+** Bits 24-31: Du (0- 7)
+* Word C:
+** Bits  0- 3: Du (8-11)
+** Bits  4-15: Dv (0-11)
+** Bits 16-31: Pixel Data Y (0-15)
+* Word D:
+** Bits  0-31: Pixel Data Y (16-47)
+* Pixel data will consist of a 4x4 pixel block at 3 bits/pixel (48 bits).
+* Word E:
+** Bits  0-31: Pixel Data U (0-31)
+* Word F:
+** Bits  0-31: Pixel Data V (0-31)
+* Subformat:
+** 0=Y4x4x3+UV4x4
+** 1=Y4x4x2+UV4x4
 
 
 General Decoding Strategy:
