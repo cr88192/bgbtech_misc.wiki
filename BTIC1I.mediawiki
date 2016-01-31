@@ -22,14 +22,16 @@ Pixel Data:
 * Pixblock4x2: 4x2x2bpp (8 pixels at 2bpp, 16 bits)
 * Pixblock2x4: 2x4x2bpp (8 pixels at 2bpp, 16 bits)
 
-* Pixblock4x4x3: 4x4x3bpp (16 pixels at 3bpp, 48 bits)
 * PixBlock2x2x1: 2x2x1bpp (4 pixels at 1bpp, 4 bits)
 * PixBlock4x4x1: 4x4x1bpp (16 pixels at 1bpp, 16 bits)
+* Pixblock4x4x3: 4x4x3bpp (16 pixels at 3bpp, 48 bits)
 
 * Pixblock2x2_UV2x2: 2x2x2bpp for Y, U, and V (24 bits)
 * Pixblock4x4_UV2x2: 4x4x2bpp for Y, 2x2x2bpp for U and V (48 bits)
 * Pixblock4x4x3_UV2x2: 4x4x3bpp for Y, 2x2x2bpp for U and V (64 bits)
-* Pixblock4x4x3_UV4x4 (Unused): 4x4x2bpp for Y, 4x4x2bpp for U and V (96 bits)
+* Pixblock4x4_UV2x4: 4x4x2bpp for Y, 2x4x2bpp for U and V (64 bits)
+* Pixblock4x4_UV4x4: 4x4x2bpp for Y, U, and V (96 bits)
+* Pixblock4x4x3_UV4x4: 4x4x2bpp for Y, 4x4x2bpp for U and V (112 bits)
 
 
 == Packaging ==
