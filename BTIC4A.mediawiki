@@ -34,8 +34,8 @@ Block Type 0:
 ** 64 bits per sub-block (Cd3).
 
 Tag 0:
-* Cd2[ 0- 3]: Cy
-* Cd2[ 4- 7]: Dy
+* Cd2[ 0-3]: Cy
+* Cd2[ 4-7]: Dy
 * Cd2[ 8-10]: Cu
 * Cd2[11-13]: Du
 * Cd2[14-16]: Cv
@@ -45,8 +45,8 @@ Tag 0:
 * Cd3[48-55]: PixV
 
 Tag 1:
-* Cd2[ 0- 4]: Cy
-* Cd2[ 5- 9]: Dy
+* Cd2[ 0-4]: Cy
+* Cd2[ 5-9]: Dy
 * Cd2[10-12]: Cu
 * Cd2[13-15]: Cv
 * Cd2[16-17]: Du
