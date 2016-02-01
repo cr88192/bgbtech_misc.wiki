@@ -1,0 +1,56 @@
+Premise:
+* CBR Fixed-Block Image Codec
+* Logical block is 16x16 pixels.
+** Each block is composed of 4x4 sub-blocks.
+* Target bitrate is 6bpp (1536 bit block).
+
+Block Layout
+* Organized in terms of 32-bit DWORDS
+** Words 0-3: Common Header
+** Words 4-15: ~ 24 bits/block
+** Words 16-47: 64 bits/block
+
+
+== Block Format 0 ==
+
+Block Type 0:
+* Word 0:
+** 0- 7: Master Tag (0)
+** 8-31: Reserved
+* Word 1:
+**  0-15: Center Y
+** 16-31: Center U
+* Word 2:
+**  0-15: Center V
+** 16-31: Diff Y
+* Word 3:
+**  0-15: Diff U
+** 16-31: Diff V
+* Word 4-15:
+** 24 bits per sub-block:
+*** Bits 0-3: Tag
+*** Bits 4-23: Cd2
+* Word 16-47:
+** 64 bits per sub-block (Cd3).
+
+Tag 0:
+* Cd2[ 0- 3]: Cy
+* Cd2[ 4- 7]: Dy
+* Cd2[ 8-10]: Cu
+* Cd2[11-13]: Du
+* Cd2[14-16]: Cv
+* Cd2[17-19]: Dv
+* Cd3[ 0-47]: PixY
+* Cd3[48-55]: PixU
+* Cd3[48-55]: PixV
+
+Tag 1:
+* Cd2[ 0- 4]: Cy
+* Cd2[ 5- 9]: Dy
+* Cd2[10-12]: Cu
+* Cd2[13-15]: Cv
+* Cd2[16-17]: Du
+* Cd2[18-19]: Dv
+* Cd3[ 0-47]: PixY
+* Cd3[48-55]: PixU
+* Cd3[48-55]: PixV
