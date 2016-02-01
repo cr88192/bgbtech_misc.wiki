@@ -42,7 +42,7 @@ Tag 0:
 * Cd2[17-19]: Dv
 * Cd3[ 0-47]: PixY
 * Cd3[48-55]: PixU
-* Cd3[48-55]: PixV
+* Cd3[56-63]: PixV
 
 Tag 1:
 * Cd2[ 0-4]: Cy
@@ -53,4 +53,4 @@ Tag 1:
 * Cd2[18-19]: Dv
 * Cd3[ 0-47]: PixY
 * Cd3[48-55]: PixU
-* Cd3[48-55]: PixV
+* Cd3[56-63]: PixV
