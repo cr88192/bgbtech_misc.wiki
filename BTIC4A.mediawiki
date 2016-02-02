@@ -29,50 +29,51 @@ Block Layout
 
 Block Type 0:
 * Word 0:
-**  0- 3: Master Tag (0)
-**  4- 7: Master Subformat
-**  8-19: Center Y
-** 20-31: Center U
+** 0- 3: Master Tag (0)
+** 4- 7: Master Subformat
+** 8-31: Reserved
 * Word 1:
-**  0-11: Center V
-** 12-23: Diff Y
-** 24-31: Diff U (0-7)
+**  0-15: Center Y
+** 16-31: Center U
 * Word 2:
-**  0-3: Diff U (8-11)
-** 4-15: Diff V
-
-* Word 4-31:
-** 56 bits per sub-block (Cd3).
+**  0-15: Center V
+** 16-31: Diff Y
+* Word 3:
+**  0-15: Diff U
+** 16-31: Diff V
+* Word 4-15:
+** 24 bits per sub-block (Cd2).
+* Word 16-31:
+** 32 bits per sub-block (Cd3).
 
 Subformat 0
-* Cd3( 0- 5): Cy
-* Cd3( 6-11): Dy
-* Cd3(12-17): Cu
-* Cd3(18-23): Cv
-* Cd3(24-55): PixY (4x4x2)
+* Cd2( 0- 5): My
+* Cd2( 6-11): Ny
+* Cd2(12-17): Cu
+* Cd2(18-23): Cv
+* Cd3( 0-31): PixY (4x4x2)
 
 Subformat 1
-* Cd3( 0- 3): Cy
-* Cd3( 4- 7): Dy
-* Cd3( 8- 9): Mu
-* Cd3(10-11): Mv
-* Cd3(12-13): Nu
-* Cd3(14-15): Nv
-* Cd3(16-47): PixY (4x4x2)
-* Cd3(48-51): PixU (2x2x1)
-* Cd3(52-55): PixV (2x2x1)
+* Cd2( 0- 3): My
+* Cd2( 4- 7): Ny
+* Cd2( 8- 9): Mu
+* Cd2(10-11): Nu
+* Cd2(12-13): Mv
+* Cd2(14-15): Nv
+* Cd2(16-19): PixU (2x2x1)
+* Cd2(20-23): PixV (2x2x1)
+* Cd3( 0-31): PixY (4x4x2)
 
 Subformat 2
-* Cd3( 0- 5): Cy
-* Cd3( 5-11): Dy
-* Cd3(12-16): Cu
-* Cd3(17-21): Cv
-* Cd3(22-26): Du
-* Cd3(27-31): Dv
-* Cd3(32-39): PixY (2x2x2)
-* Cd3(40-47): PixU (2x2x2)
-* Cd3(48-55): PixV (2x2x2)
-
+* Cd2( 0- 7): PixY (2x2x2)
+* Cd2( 8-15): PixU (2x2x2)
+* Cd2(16-31): PixV (2x2x2)
+* Cd3( 0- 5): My
+* Cd3( 5-11): Ny
+* Cd3(12-16): Mu
+* Cd3(17-21): Nu
+* Cd3(22-26): Mv
+* Cd3(27-31): Nv
 
 
 == With 1536 bit blocks ==
@@ -88,7 +89,8 @@ Block Layout
 
 Block Type 0:
 * Word 0:
-** 0- 7: Master Tag (0)
+** 0- 3: Master Tag (0)
+** 4- 7: Master Subformat
 ** 8-31: Reserved
 * Word 1:
 **  0-15: Center Y
@@ -100,92 +102,39 @@ Block Type 0:
 **  0-15: Diff U
 ** 16-31: Diff V
 * Word 4-15:
-** 24 bits per sub-block:
-*** Bits 0-3: Tag
-*** Bits 4-23: Cd2
+** 24 bits per sub-block (Cd2).
 * Word 16-47:
 ** 64 bits per sub-block (Cd3).
 
-Tag 0: Ch=4:2:0
-* Cd2( 0- 3): Cy
-* Cd2( 4- 7): Dy
-* Cd2( 8-10): Cu
-* Cd2(11-13): Du
-* Cd2(14-16): Cv
-* Cd2(17-19): Dv
+Subformat 0:
+* Cd2( 0- 4): Cy
+* Cd2( 5- 9): Dy
+* Cd2(10-12): Cu
+* Cd2(13-15): Du
+* Cd2(16-19): Cv
+* Cd2(20-23): Dv
 * Cd3( 0-47): PixY (4x4x3)
 * Cd3(48-55): PixU (2x2x2)
 * Cd3(56-63): PixV (2x2x2)
 
-Tag 1: Ch=4:2:0
+Subformat 1:
 * Cd2( 0- 4): Cy
 * Cd2( 5- 9): Dy
-* Cd2(10-12): Cu
-* Cd2(13-15): Cv
-* Cd2(16-17): Du
-* Cd2(18-19): Dv
-* Cd3( 0-47): PixY (4x4x3)
-* Cd3(48-55): PixU (2x2x2)
-* Cd3(56-63): PixV (2x2x2)
-
-Tag 2: Ch=4:2:2
-* Cd2( 0- 3): Cy
-* Cd2( 4- 7): Dy
-* Cd2( 8-10): Cu
-* Cd2(11-13): Du
-* Cd2(14-16): Cv
-* Cd2(17-19): Dv
+* Cd2(10-13): Cu
+* Cd2(14-17): Cv
+* Cd2(18-20): Du
+* Cd2(21-23): Dv
 * Cd3( 0-31): PixY (4x4x2)
 * Cd3(32-47): PixU (2x4x2)
 * Cd3(48-63): PixV (2x4x2)
 
-Tag 3: Ch=4:2:2
-* Cd2( 0- 4): Cy
-* Cd2( 5- 9): Dy
-* Cd2(10-12): Cu
-* Cd2(13-15): Cv
-* Cd2(16-17): Du
-* Cd2(18-19): Dv
-* Cd3( 0-31): PixY (4x4x2)
-* Cd3(32-47): PixU (2x4x2)
-* Cd3(48-63): PixV (2x4x2)
-
-Tag 4: Ch=4:4:4
-* Cd2( 0- 3): Cy
-* Cd2( 4- 7): Dy
-* Cd2( 8-10): Mu
-* Cd2(11-13): Nu
-* Cd2(14-16): Mv
-* Cd2(17-19): Nv
-* Cd3( 0-31): PixY (4x4x2)
-* Cd3(32-47): PixU (4x4x1)
-* Cd3(48-63): PixV (4x4x1)
-
-Tag 5: Ch=4:4:4
+Subformat 5:
 * Cd2( 0- 4): Cy
 * Cd2( 5- 9): Dy
 * Cd2(10-12): Mu
-* Cd2(13-15): Nv
-* Cd2(16-17): Mu
-* Cd2(18-19): Nv
+* Cd2(13-15): Nu
+* Cd2(16-19): Mv
+* Cd2(20-23): Nv
 * Cd3( 0-31): PixY (4x4x2)
 * Cd3(32-47): PixU (4x4x1)
 * Cd3(48-63): PixV (4x4x1)
-
-Tag 6: Ch=4:0:0
-* Cd2( 0- 5): Cy
-* Cd2( 6-11): Dy
-* Cd2(12-15): Cu
-* Cd2(15-19): Cv
-* Cd3( 0-63): PixY (4x4x4)
-
-Tag 7: Ch=2:2:0
-* Cd2( 0- 9): Cy
-* Cd2(10-19): Dy
-* Cd3( 0- 9): Cu
-* Cd3(10-19): Cv
-* Cd3(20-29): Du
-* Cd3(30-39): Dv
-* Cd3(40-47): PixY (2x2x2)
-* Cd3(48-55): PixU (2x2x2)
-* Cd3(56-63): PixV (2x2x2)
