@@ -48,22 +48,22 @@ Block Type 0:
 ** 48 bits per sub-block (Cd3).
 
 Tag 0:
-Cd3( 0- 3): Cy
-Cd3( 4- 7): Dy
-Cd3( 8-11): Cu
-Cd3(12-15): Cv
-Cd3(16-47): PixY (4x4x2)
+* Cd3( 0- 3): Cy
+* Cd3( 4- 7): Dy
+* Cd3( 8-11): Cu
+* Cd3(12-15): Cv
+* Cd3(16-47): PixY (4x4x2)
 
 Tag 1:
-Cd3( 0- 3): My
-Cd3( 3- 7): Ny
-Cd3( 8-11): Mu
-Cd3(12-15): Nu
-Cd3(16-19): Mv
-Cd3(20-23): Nv
-Cd3(24-39): PixY (4x4x1)
-Cd3(40-44): PixU (2x2x1)
-Cd3(44-47): PixV (2x2x1)
+* Cd3( 0- 3): My
+* Cd3( 3- 7): Ny
+* Cd3( 8-11): Mu
+* Cd3(12-15): Nu
+* Cd3(16-19): Mv
+* Cd3(20-23): Nv
+* Cd3(24-39): PixY (4x4x1)
+* Cd3(40-44): PixU (2x2x1)
+* Cd3(44-47): PixV (2x2x1)
 
 
 == With 1536 bit blocks ==
