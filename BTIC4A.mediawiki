@@ -179,3 +179,32 @@ By:
  m N o P
 
 Only capital pixels are encoded. Lower case pixels are predicted based on the adjacent pixels. This will be done per 2 lines based on the averages of the 2-bit values of said adjacent pixels. This may be done via lookup tables.
+
+
+== Possibility B ==
+
+Blocks are fixed-size, but are accessed as a bitstream.
+An external header is used to define the layout of the various block-types.
+
+Header Info, Global:
+* Block Size, defined as the number of bytes for each block of 16x16 pixels.
+* Colorspace and bit-depth.
+
+Header Info, Per Block Type:
+* Number of sub-block Y range bits.
+* Number of sub-block U range bits.
+* Number of sub-block V range bits.
+** 0-15 bits
+
+* Number of sub-block Y pixel bits.
+* Number of sub-block U/V pixel bits.
+** 0=Flat (0 bits)
+** 1=2x2x1 (3 bits)
+** 2=2x2x2 (7 bits)
+** 3=4x2x2 (15 bits)
+** 4=2x4x2 (15 bits)
+** 5=4x4x1 (15 bits)
+** 6=4x4x2 (31 bits)
+** 7=4x4x3 (47 bits)
+
+Pixel blocks use endpoint ordering to save 1 bit.
