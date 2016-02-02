@@ -1,8 +1,72 @@
 Premise:
 * CBR Fixed-Block Image Codec
+** Bitrate is 4 bpp with 1024 bit blocks.
+** Bitrate is 6 bpp with 1536 bit blocks.
 * Logical block is 16x16 pixels.
 ** Each block is composed of 4x4 sub-blocks.
-* Target bitrate is 6bpp (1536 bit block).
+** Use a 2-stage interpolation strategy.
+** Values are given explicitly for the main block, but are interpolated for the sub-blocks.
+
+Notation:
+* Cx: Center X
+* Dx: Used with Cx to indicate the range.
+* Mx: Explicit minimum.
+* Nx: Explicit maximum.
+
+Within sublocks, the YUV values are calculated from the main block-level header.
+
+
+== With 1024 bit blocks ==
+
+Block Layout
+* Organized in terms of 32-bit DWORDS
+** Words 0- 3: Common Header
+** Words 4- 7: ~ 8 bits/block
+** Words 8-31: 48 bits/block
+
+
+=== Block Type 0 (1024 bit) ===
+
+Block Type 0:
+* Word 0:
+** 0- 7: Master Tag (0)
+** 8-31: Reserved
+* Word 1:
+**  0-15: Center Y
+** 16-31: Center U
+* Word 2:
+**  0-15: Center V
+** 16-31: Diff Y
+* Word 3:
+**  0-15: Diff U
+** 16-31: Diff V
+* Word 4-7:
+** 8 bits per sub-block:
+*** Bits 0-3: Tag
+*** Bits 4-7: Cd2
+* Word 16-47:
+** 48 bits per sub-block (Cd3).
+
+Tag 0:
+Cd3( 0- 3): Cy
+Cd3( 4- 7): Dy
+Cd3( 8-11): Cu
+Cd3(12-15): Cv
+Cd3(16-47): PixY (4x4x2)
+
+Tag 1:
+Cd3( 0- 3): My
+Cd3( 3- 7): Ny
+Cd3( 8-11): Mu
+Cd3(12-15): Nu
+Cd3(16-19): Mv
+Cd3(20-23): Nv
+Cd3(24-39): PixY (4x4x1)
+Cd3(40-44): PixU (2x2x1)
+Cd3(44-47): PixV (2x2x1)
+
+
+== With 1536 bit blocks ==
 
 Block Layout
 * Organized in terms of 32-bit DWORDS
@@ -11,7 +75,7 @@ Block Layout
 ** Words 16-47: 64 bits/block
 
 
-== Block Format 0 ==
+=== Block Type 0 (1536 bit) ===
 
 Block Type 0:
 * Word 0:
@@ -33,24 +97,86 @@ Block Type 0:
 * Word 16-47:
 ** 64 bits per sub-block (Cd3).
 
-Tag 0:
-* Cd2[ 0-3]: Cy
-* Cd2[ 4-7]: Dy
-* Cd2[ 8-10]: Cu
-* Cd2[11-13]: Du
-* Cd2[14-16]: Cv
-* Cd2[17-19]: Dv
-* Cd3[ 0-47]: PixY
-* Cd3[48-55]: PixU
-* Cd3[56-63]: PixV
+Tag 0: Ch=4:2:0
+* Cd2( 0- 3): Cy
+* Cd2( 4- 7): Dy
+* Cd2( 8-10): Cu
+* Cd2(11-13): Du
+* Cd2(14-16): Cv
+* Cd2(17-19): Dv
+* Cd3( 0-47): PixY (4x4x3)
+* Cd3(48-55): PixU (2x2x2)
+* Cd3(56-63): PixV (2x2x2)
 
-Tag 1:
-* Cd2[ 0-4]: Cy
-* Cd2[ 5-9]: Dy
-* Cd2[10-12]: Cu
-* Cd2[13-15]: Cv
-* Cd2[16-17]: Du
-* Cd2[18-19]: Dv
-* Cd3[ 0-47]: PixY
-* Cd3[48-55]: PixU
-* Cd3[56-63]: PixV
+Tag 1: Ch=4:2:0
+* Cd2( 0- 4): Cy
+* Cd2( 5- 9): Dy
+* Cd2(10-12): Cu
+* Cd2(13-15): Cv
+* Cd2(16-17): Du
+* Cd2(18-19): Dv
+* Cd3( 0-47): PixY (4x4x3)
+* Cd3(48-55): PixU (2x2x2)
+* Cd3(56-63): PixV (2x2x2)
+
+Tag 2: Ch=4:2:2
+* Cd2( 0- 3): Cy
+* Cd2( 4- 7): Dy
+* Cd2( 8-10): Cu
+* Cd2(11-13): Du
+* Cd2(14-16): Cv
+* Cd2(17-19): Dv
+* Cd3( 0-31): PixY (4x4x2)
+* Cd3(32-47): PixU (2x4x2)
+* Cd3(48-63): PixV (2x4x2)
+
+Tag 3: Ch=4:2:2
+* Cd2( 0- 4): Cy
+* Cd2( 5- 9): Dy
+* Cd2(10-12): Cu
+* Cd2(13-15): Cv
+* Cd2(16-17): Du
+* Cd2(18-19): Dv
+* Cd3( 0-31): PixY (4x4x2)
+* Cd3(32-47): PixU (2x4x2)
+* Cd3(48-63): PixV (2x4x2)
+
+Tag 4: Ch=4:4:4
+* Cd2( 0- 3): Cy
+* Cd2( 4- 7): Dy
+* Cd2( 8-10): Mu
+* Cd2(11-13): Nu
+* Cd2(14-16): Mv
+* Cd2(17-19): Nv
+* Cd3( 0-31): PixY (4x4x2)
+* Cd3(32-47): PixU (4x4x1)
+* Cd3(48-63): PixV (4x4x1)
+
+Tag 5: Ch=4:4:4
+* Cd2( 0- 4): Cy
+* Cd2( 5- 9): Dy
+* Cd2(10-12): Mu
+* Cd2(13-15): Nv
+* Cd2(16-17): Mu
+* Cd2(18-19): Nv
+* Cd3( 0-31): PixY (4x4x2)
+* Cd3(32-47): PixU (4x4x1)
+* Cd3(48-63): PixV (4x4x1)
+
+Tag 6: Ch=4:0:0
+* Cd2( 0- 5): Cy
+* Cd2( 6-11): Dy
+* Cd2(12-15): Cu
+* Cd2(15-19): Cv
+* Cd3( 0-63): PixY (4x4x4)
+
+Tag 7: Ch=2:2:0
+* Cd2( 0- 9): Cy
+* Cd2(10-19): Dy
+* Cd3( 0- 9): Cu
+* Cd3(10-19): Cv
+* Cd3(20-29): Du
+* Cd3(30-39): Dv
+* Cd3(40-47): PixY (2x2x2)
+* Cd3(48-55): PixU (2x2x2)
+* Cd3(56-63): PixV (2x2x2)
