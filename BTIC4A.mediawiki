@@ -2,6 +2,7 @@ Premise:
 * CBR Fixed-Block Image Codec
 ** Bitrate is 4 bpp with 1024 bit blocks.
 ** Bitrate is 6 bpp with 1536 bit blocks.
+** Consider 8 bpp mode with Alpha channel.
 * Logical block is 16x16 pixels.
 ** Each block is composed of 4x4 sub-blocks.
 ** Use a 2-stage interpolation strategy.
@@ -14,6 +15,14 @@ Notation:
 * Nx: Explicit maximum.
 
 Within sublocks, the YUV values are calculated from the main block-level header.
+
+YUV:
+* Y=G
+* U=B-G
+* V=R-G
+
+Linear color values interpreted as a 4.12 bit space.
+The space may also be used to encode half-float values.
 
 
 == With 1024 bit blocks ==
@@ -138,3 +147,35 @@ Subformat 2:
 * Cd3( 0-31): PixY (4x4x2)
 * Cd3(32-47): PixU (4x4x1)
 * Cd3(48-63): PixV (4x4x1)
+
+== Alpha ==
+
+Word 0:
+* Word 0:
+** 0- 3: Master Tag (0)
+** 4- 7: Master Subformat
+** 8-31: Reserved
+* Word 1:
+** 0-15: Center Alpha
+** 16-31: Diff Alpha
+
+Word 4-15:
+** Alpha Data, 24 bits/block
+
+Subformat 0
+* 0-3: Ma
+* 4-7: Na
+* 8-23: Pixel Bits (4x4x1).
+
+Subformat 1
+* 0-3: Ma
+* 4-7: Na
+* 8-23: Pixel Bits (2x4x2 By).
+
+By:
+ A b C d
+ e F g H
+ I j K l
+ m N o P
+
+Only capital pixels are encoded. Lower case pixels are predicted based on the adjacent pixels. This will be done per 2 lines based on the averages of the 2-bit values of said adjacent pixels. This may be done via lookup tables.
