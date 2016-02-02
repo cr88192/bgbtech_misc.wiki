@@ -128,7 +128,7 @@ Subformat 1:
 * Cd3(32-47): PixU (2x4x2)
 * Cd3(48-63): PixV (2x4x2)
 
-Subformat 5:
+Subformat 2:
 * Cd2( 0- 4): Cy
 * Cd2( 5- 9): Dy
 * Cd2(10-12): Mu
