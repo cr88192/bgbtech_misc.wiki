@@ -71,9 +71,8 @@ Adaptive Signed Rice (AdSRice):
 Note that for the majority of symbols, it is possible to reduce the AdRice decoding and context update to a single table lookup, allowing speed on-par with static Huffman, but with fully static tables (allowing keeping the tables in ROM).
 
 Length Limiting Escape Case:
-* If Q exceeds 8
+* If Q is greater than or equal to 8
 ** Encode a suffix of 8+(Q-8)*4 bits, which encodes the value.
-
 
 SMTF: Swapping Move-To-Front
 * Symbols are encoded as an index into a table (I).
