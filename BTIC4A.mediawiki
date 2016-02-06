@@ -212,8 +212,8 @@ Pixel blocks use endpoint ordering to save 1 bit.
 
 == Possibility C ==
 
- 8x8 blocks: Nominal 384 Bits, Ext=512 bits
- 
+8x8 blocks: Nominal 384 Bits, Ext=512 bits
+
  Bytes 0-15: Color Vector
     0: Tag
     4: Cy:U16
