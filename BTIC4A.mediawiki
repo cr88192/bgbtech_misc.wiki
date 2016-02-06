@@ -212,10 +212,11 @@ Pixel blocks use endpoint ordering to save 1 bit.
 
 == Possibility C ==
 
-8x8 blocks: Nominal 384 Bits, Ext=512 bits
+8x8 blocks: Nominal=384 Bits, Ext=512 bits
 
+ Block Type 0 (Y8x8x3 + UV4x4x2, 4:2:0)
  Bytes 0-15: Color Vector
-    0: Tag
+    0: BlockType
     4: Cy:U16
     6: Cu:U16
     8: Cv:U16
@@ -223,5 +224,31 @@ Pixel blocks use endpoint ordering to save 1 bit.
    12: Du:U16
    14: Dv:U16
  Bytes 16-39: Y Data (8x8x3 bpp)
- Bytes 40-43: U Dava (4x4x2 bpp)
- Bytes 44-47: V Dava (4x4x2 bpp)
+ Bytes 40-43: U Data (4x4x2 bpp)
+ Bytes 44-47: V Data (4x4x2 bpp)
+
+ Block Type 8 (512 bit, Y8x8x4 + UV4x8x2, 4:2:2)
+ Bytes 0-15: Color Vector
+    0: BlockType
+    4: Cy:U16
+    6: Cu:U16
+    8: Cv:U16
+   10: Dy:U16
+   12: Du:U16
+   14: Dv:U16
+ Bytes 16-47: Y Data (8x8x3 bpp)
+ Bytes 48-55: U Data (4x8x2 bpp)
+ Bytes 55-63: V Data (4x8x2 bpp)
+
+ Block Type 9 (512 bit, YUV8x8x2, 4:4:4)
+ Bytes 0-15: Color Vector
+    0: BlockType
+    4: Cy:U16
+    6: Cu:U16
+    8: Cv:U16
+   10: Dy:U16
+   12: Du:U16
+   14: Dv:U16
+ Bytes 16-31: Y Data (8x8x2)
+ Bytes 32-47: U Data (8x8x2)
+ Bytes 48-63: V Data (8x8x2)
