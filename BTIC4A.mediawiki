@@ -208,3 +208,20 @@ Header Info, Per Block Type:
 ** 7=4x4x3 (47 bits)
 
 Pixel blocks use endpoint ordering to save 1 bit.
+
+
+== Possibility C ==
+
+ 8x8 blocks: Nominal 384 Bits, Ext=512 bits
+ 
+ Bytes 0-15: Color Vector
+    0: Tag
+    4: Cy:U16
+    6: Cu:U16
+    8: Cv:U16
+   10: Dy:U16
+   12: Du:U16
+   14: Dv:U16
+ Bytes 16-39: Y Data (8x8x3 bpp)
+ Bytes 40-43: U Dava (4x4x2 bpp)
+ Bytes 44-47: V Dava (4x4x2 bpp)
