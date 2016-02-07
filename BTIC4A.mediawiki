@@ -228,7 +228,7 @@ Pixel blocks use endpoint ordering to save 1 bit.
  Bytes 40-43: U Data (4x4x2 bpp)
  Bytes 44-47: V Data (4x4x2 bpp)
 
- Block Type 8 (512 bit, Y8x8x4 + UV4x8x2, 4:2:2)
+ Block Type 8 (512 bit, Y8x8x3 + UV4x8x3, 4:2:2)
  Bytes 0-15: Color Vector
     0: BlockType
     1: BlockSubType
@@ -271,20 +271,20 @@ Pixel blocks use endpoint ordering to save 1 bit.
  Bytes 56-63: V Data (4x4x4 bpp)
 
 
-Block Subtypes:
-* 0=Flat (0 bit)
-* 1=2x2x2 (8 bit)
-* 2=4x2x2 (16 bit)
-* 3=2x4x2 (16 bit)
-* 4=4x4x2 (32 bit)
-* 5=8x4x2 (64 bit)
-* 6=4x8x2 (64 bit)
-* 7=8x8x2 (128 bit)
-* 8=8x8x3 (192 bit)
-* 9=8x8x4 (256 bit)
-* 10=Y8x8x2+UV4x4x2 (192 bit, 4:2:0)
-* 11=Y8x8x3+UV4x4x2 (256 bit, 4:2:0)
-* 12=Y8x8x2+UV4x8x2 (256 bit, 4:2:2)
-* 13=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
-* 14=Y8x8x3+UV4x8x3 (384 bit, 4:2:2)
-* 15=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
+Block Type.Subtype:
+* 0.0=Flat (0 bit)
+* 0.1=2x2x2 (8 bit)
+* 0.2=4x2x2 (16 bit)
+* 0.3=2x4x2 (16 bit)
+* 0.4=4x4x2 (32 bit)
+* 0.5=8x4x2 (64 bit)
+* 0.6=4x8x2 (64 bit)
+* 0.7=8x8x2 (128 bit)
+* 0.8=8x8x3 (192 bit)
+* 0.9=8x8x4 (256 bit)
+* 0.10=Y8x8x2+UV4x4x2 (192 bit, 4:2:0)
+* 0.11=Y8x8x3+UV4x4x2 (256 bit, 4:2:0)
+* 0.12=Y8x8x2+UV4x8x2 (256 bit, 4:2:2)
+* 8.13=Y8x8x3+UV4x8x3 (384 bit, 4:2:2)
+* 9.14=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
+* 10.15=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
