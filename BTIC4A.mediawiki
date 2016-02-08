@@ -286,3 +286,27 @@ Block Type.Subtype:
 * 8.13=Y8x8x3+UV4x8x3 (384 bit, 4:2:2)
 * 9.14=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
 * 10.15=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
+
+Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order.
+
+
+=== Bytestream Serialization ===
+
+Will support a byte-stream serialization:
+* 0x00-0x0F: Block Command
+** Folowed by a delta color-vector and pixel-bits for that block type. Blocks are identified by their subtype.
+
+Color Vector:
+* YUV, YUVD, or YUVDyuv
+* The single axis blocks will normally use YUVD (rather than YUVDyuv).
+* YUV will be used for flat-color blocks.
+
+The color vector will start with a byte, where if the LSB is 0, the remaining bits indicate which components are encoded. Each component will be represented as a sign-folded VLI.
+
+If the LSB is 1, then the value is a bit-packed color vector. Each component delta will be 5 bits.
+* YUV will use 15 bits:
+** 11-15=Cy, 6-10=Cu, 1-5=Cv, 0=1
+* YUVD will use 23 bits:
+** 16-20=Cu, 11-15=Cu, 6-10=Cv, 1-5=Dy, 0=1
+* YUVDyuv will use 31 bits:
+** 26-30=Cy, 21-25=Cu, 16-20=Cv, 11-15=Dy, 6-10=Du, 1-5=Dv, 0=1
