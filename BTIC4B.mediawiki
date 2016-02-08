@@ -1,4 +1,4 @@
-== Possibility C ==
+== Canonical Meta-Block ==
 
 8x8 blocks: Nominal=384 Bits, Ext=512 bits
 
@@ -78,7 +78,7 @@ Block Type.Subtype:
 Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order.
 
 
-=== Bytestream Serialization ===
+== Bytestream Serialization ==
 
 A bytestream serialization may be used which may be more compact than the raw blocks.
 
