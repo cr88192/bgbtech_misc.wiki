@@ -209,3 +209,6 @@ Header Info, Per Block Type:
 
 Pixel blocks use endpoint ordering to save 1 bit.
 
+== Possibility C ==
+
+Has been moved to [[BTIC4B]] and has been as such re-dubbed as 4B.
