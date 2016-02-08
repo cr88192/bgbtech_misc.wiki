@@ -292,6 +292,11 @@ Pixel data will be laid out with the top-left corner in the high-order bits. How
 
 === Bytestream Serialization ===
 
+A bytestream serialization may be used which may be more compact than the raw blocks.
+
+A byte-based representation is used here for performance reasons.
+
+
 Will support a byte-stream serialization:
 * 0x00-0x0F: Block Command
 ** Folowed by a delta color-vector and pixel-bits for that block type. Blocks are identified by their subtype.
@@ -318,11 +323,13 @@ Color Vector:
 
 The color vector will start with a byte, where if the LSB is 0, the remaining bits indicate which components are encoded. Each component will be represented as a sign-folded VLI (0, -1, 1, -2, 2, ...).
 
+
 VLI:
-* 00-7F            0-    127
-* 80-BF XX       128-  16383
-* C0-DF XX XX  16384-2097151
-* ...
+ 00-7F            0-    127
+ 80-BF XX       128-  16383
+ C0-DF XX XX  16384-2097151
+ ...
+
 
 If the LSB is 1, then the value is a bit-packed color vector. Each component delta will be 5 bits.
 * YUV will use 15 bits:
