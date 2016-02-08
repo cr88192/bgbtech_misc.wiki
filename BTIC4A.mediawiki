@@ -295,6 +295,21 @@ Pixel data will be laid out with the top-left corner in the high-order bits. How
 Will support a byte-stream serialization:
 * 0x00-0x0F: Block Command
 ** Folowed by a delta color-vector and pixel-bits for that block type. Blocks are identified by their subtype.
+* 0x10-0x1F: Run of Blocks (Reusing prior color vector).
+** Command gives the block type, followed by a byte with giving the number of blocks (1-63).
+* 0x20: End Of Image
+* 0x21: Skip Blocks
+** Followed by a byte giving the number of skipped blocks.
+* 0x22: Move+Skip Blocks
+** Followed by a byte giving the number of skipped blocks, and bytes for the X and Y offsets.
+* 0x23: Set Parameter
+* 0x24: Set parameter vector
+* 0x25: Set delta quantization factors
+* 0x26: Enable Feature, following byte gives feature.
+* 0x27: Disable Feature, byte gives feature.
+* 0x28: Run of flat color blocks.
+** Followed by byte count, and a color vector for each block.
+
 
 Color Vector:
 * YUV, YUVD, or YUVDyuv
