@@ -75,14 +75,16 @@ Block Type.Subtype:
 * 9.14=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
 * 10.15=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
 
-Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order.
+Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order, and words organized to appear as a larger value.
+
+Single axis blocks will generally interpolate only along Y, assuming U and V to be flat. Blocks with Y and UV will interpolate each axis independently.
 
 
 == Bytestream Serialization ==
 
 A bytestream serialization may be used which may be more compact than the raw blocks.
 
-A byte-based representation is used here for performance reasons.
+A byte-based representation is used here for performance reasons (entropy coding is better for bitrate, but is slower).
 
 
 Will support a byte-stream serialization:
