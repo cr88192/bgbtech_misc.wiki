@@ -1,3 +1,6 @@
+BTIC4B is meant as a reasonably high-speed codec design. Quality/bitrate is a somewhat lower priority than making it fast. An example possible use-case is single-threaded real-time encoding of 4K video sequences.
+
+
 == Canonical Meta-Block ==
 
 8x8 blocks: Nominal=384 Bits, Ext=512 bits
