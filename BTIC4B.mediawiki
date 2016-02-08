@@ -82,6 +82,7 @@ Pixel data will be laid out with the top-left corner in the high-order bits. How
 
 Single axis blocks will generally interpolate only along Y, assuming U and V to be flat. Blocks with Y and UV will interpolate each axis independently.
 
+YUV data will be packed end-to-end in blocks if less than the normal amount of bits is used. Ex: 4.10 will have the UV data start at byte 32 rather than 40.
 
 == Bytestream Serialization ==
 
