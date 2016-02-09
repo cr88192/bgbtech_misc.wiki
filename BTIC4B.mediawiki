@@ -83,11 +83,10 @@ Block Type (Hex):
 * 1A=Y8x8x2+UV4x8x2 (256 bit, 4:2:2)
 * 1B=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
 * 1C=Y8x8x3+UV4x4x2 (256 bit, 4:2:0)
-* 1D=Y8x8x3+UV8x4x3 (N/A)
+* 1D=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
 * 1E=Y8x8x3+UV4x8x3 (384 bit, 4:2:2)
-* 1F=Y8x8x3+UV8x8x3 (N/A)
+* 1F=Y8x8x3+UV8x8x3 (N/E, 576 bit, 4:4:4)
 
-* 30=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
 
 Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order, and words organized to appear as a larger value.
 
