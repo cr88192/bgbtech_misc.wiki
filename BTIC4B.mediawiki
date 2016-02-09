@@ -137,8 +137,11 @@ VLI:
 If the LSB is 1, then the value is a bit-packed color vector. Each component delta will be 5 bits.
 * YUV will use 15 bits:
 ** 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
-* YUVD will use 23 bits:
+* YUVD will use 23 or 32 bits:
 ** 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
-** If bit 21 is set, an additional byte will be present, and the data-point is extended to include Du and Dv.
-* YUVDyuv will use 31 bits:
-** 26-30=Dv, 21-25=Du, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
+** 27-31=Dv, 22-26=Du, 21=1, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
+** If bit 21 is set, an additional byte will be present, and the vector is extended to include Du and Dv.
+* YUVDyuv will use 23 or 32 bits:
+** 21=0, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
+** 27-31=Dv, 22-26=Du, 21=1, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
+** YUVD and YUVDyuv are basically the same, differing slightly in interpretation.
