@@ -106,7 +106,9 @@ Will support a byte-stream serialization:
 * 0x00-0x1F: Block Command
 ** Folowed by a delta color-vector and pixel-bits for that block type. Blocks are identified by their subtype.
 * 0x20-0x3F: Run of Blocks (Reusing prior color vector).
-** Command gives the block type, followed by a byte with giving the number of blocks (1-63).
+** Command gives the block type, followed by a byte with giving the number of blocks (1-64).
+** High order 2 bits of run length are reserved.
+** Flat color blocks have no data, and merely repeat the previous color.
 * 0x40: End Of Image Data
 * 0x41: Skip Blocks
 ** Followed by a byte giving the number of skipped blocks.
@@ -127,16 +129,18 @@ Color Vector:
 ** A YUVD block with Du or Dv will indicate it should be understood as YUVDyuv.
 * YUV will be used for flat-color blocks.
 
-The color vector will start with a byte/VLI, where if the LSB is 0, the remaining bits indicate which components are encoded. Each component will be represented as a sign-folded VLI (0, -1, 1, -2, 2, ...).
+The color vector will start with a mask byte/VLI, where if the LSB is 0, the remaining bits indicate which components are encoded. Each component will be represented as a sign-folded VLI (0, -1, 1, -2, 2, ...).
 
-Mask Byte:
-* 0x02=Cy
-* 0x04=Cu
-* 0x08=Cv
-* 0x10=Dy
-* 0x20=Du
-* 0x40=Dv
-* 0x80=interpret as VLI.
+The values are stored as a quantized differences from the preceding values.
+
+
+Mask Value Bits:
+* 0x02=Has Cy
+* 0x04=Has Cu
+* 0x08=Has Cv
+* 0x10=Has Dy
+* 0x20=Has Du
+* 0x40=Has Dv
 
 VLI:
  00-7F            0-    127
@@ -148,14 +152,13 @@ VLI:
 If the LSB is 1, then the value is a bit-packed color vector. Each component delta will be 5 bits.
 * YUV will use 15 bits:
 ** 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
-* YUVD will use 23 or 32 bits:
-** 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
-** 27-31=Dv, 22-26=Du, 21=1, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
-** If bit 21 is set, an additional byte will be present, and the vector is extended to include Du and Dv.
-* YUVDyuv will use 23 or 32 bits:
+* YUVD or YUVDyuv will use 23 or 32 bits:
 ** 21=0, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
 ** 27-31=Dv, 22-26=Du, 21=1, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
+** If bit 21 is set, an additional byte will be present, and the vector is extended to include Du and Dv.
+** If bit 21 is clear, Du and Dv are assumed to be zero.
 ** YUVD and YUVDyuv are basically the same, differing slightly in interpretation.
+* These values will be stored using sign folding.
 
 
 == Bitstream Serialization ==
