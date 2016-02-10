@@ -185,6 +185,8 @@ Masks will be encoded with a variant of SMTF:
 * 0: Use current mask.
 * 1..256: SMTF coded mask symbol.
 * LSB indicates whether the selected mask should replace the currently active mask.
+** 0: The mask is only used for the current color vector.
+** 1: The mask replaces the currently active mask.
 
 Rk:
 * RkCy: Center Y
@@ -195,3 +197,9 @@ Rk:
 * RkMask: Masks
 * RkCnt: Counts
 * RkMisc: Misc values.
+
+SMTF:
+* Values are encoded as a AdRiceLL encoded index(I).
+* 0: Returns the value in position 0.
+* 1-31: Swap I with I-1, returning the value which was previously in I.
+* 32-255: Rotate the table back 1 position, swapping the new 0 with the old I, returning the value previously at I.
