@@ -107,7 +107,7 @@ Will support a byte-stream serialization:
 ** Folowed by a delta color-vector and pixel-bits for that block type. Blocks are identified by their subtype.
 * 0x20-0x3F: Run of Blocks (Reusing prior color vector).
 ** Command gives the block type, followed by a byte with giving the number of blocks (1-63).
-* 0x40: End Of Image
+* 0x40: End Of Image Data
 * 0x41: Skip Blocks
 ** Followed by a byte giving the number of skipped blocks.
 * 0x42: Move+Skip Blocks
@@ -156,3 +156,39 @@ If the LSB is 1, then the value is a bit-packed color vector. Each component del
 ** 21=0, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
 ** 27-31=Dv, 22-26=Du, 21=1, 16-20=Dy, 11-15=Cv, 6-10=Cu, 1-5=Cy, 0=1
 ** YUVD and YUVDyuv are basically the same, differing slightly in interpretation.
+
+
+== Bitstream Serialization ==
+
+Will be similar to the bytestream serialization, except using an entropy-coded bitstream.
+
+The bitstream will be encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
+
+Adaptive Rice with Length Limiting will be used for commands and values.
+This consists of a unary coded Q value followed by Rk suffix bits.
+The Rk value is updated after every symbol depending on the value of Q.
+
+* Q=0..7: Encoded as a normal AdRice value.
+** Q=0: Rk=Rk-1;
+** Q=1: Rk=Rk;
+** Q=2|3: Rk=Rk+1;
+** Q=4..7: Rk=Rk+2;
+* Q>=8: Encoded as 5+(Q-8)*3 bits. Rk=Rk+3+(Q-8);
+* Rk is kept in the range of 0 to 15.
+
+Commands will be encoded using SMTF.
+
+Masks will be encoded with a variant of SMTF:
+* 0: Use current mask.
+* 1..256: SMTF coded mask symbol.
+* LSB indicates whether the selected mask should replace the currently active mask.
+
+Rk:
+* RkCy: Center Y
+* RkCuv: Center U and V
+* RkDy: Diff Y
+* RkDuv: Diff U and V
+* RkCmd: Command
+* RkMask: Masks
+* RkCnt: Counts
+* RkMisc: Misc values.
