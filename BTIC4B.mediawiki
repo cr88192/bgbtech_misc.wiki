@@ -94,6 +94,19 @@ Single axis blocks will generally interpolate only along Y, assuming U and V to 
 
 YUV data will be packed end-to-end in blocks if less than the normal amount of bits is used. Ex: 4.10 will have the UV data start at byte 32 rather than 40.
 
+== Alpha Channel ==
+
+If an alpha channel is used, then the block format will be 512 bits, but only 384 bits will be used for the pixel data. The remaining 128 bits will be used for the alpha channel.
+
+ 0: Tag
+ 2: Ca
+ 4: Da
+
+ 8-15: Alpha Data
+
+Tag=0: 8x8x1
+Tag=1: 4x8x2, Even/Odd Pixels, interpolated to 8x8
+
 
 == Bytestream Serialization ==
 
