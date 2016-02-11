@@ -104,8 +104,14 @@ If an alpha channel is used, then the block format will be 512 bits, but only 38
 
  8-15: Alpha Data
 
-Tag=0: 8x8x1
-Tag=1: 4x8x2, Even/Odd Pixels, interpolated to 8x8
+* Tag=0: Flat
+* Tag=1: 2x2x1 (4 bits)
+* Tag=2: 4x4x1 (16 bits)
+* Tag=3: 8x8x1 (64 bits)
+* Tag=4: 2x2x2 (8 bits)
+* Tag=5: 4x4x2 (32 bits)
+* Tag=6: 4x8x2 (64 bits)
+** Even/Odd Pixels, interpolated to 8x8
 
 
 == Bytestream Serialization ==
