@@ -113,33 +113,22 @@ If an alpha channel is used, then the block format will be 512 bits, but only 38
 * Tag=5: 4x4x2 (32 bits)
 * Tag=6: 4x8x2 (64 bits)
 ** Alpha is encoded at 1/2 horizontal resolution.
-* Tag=7: 4x8x2 (64 bits)
+* Tag=7: 8x4x2 (64 bits)
+** Alpha is encoded at 1/2 vertical resolution.
+* Tag=8: 4x8x2 (64 bits)
 ** Even/Odd Pixel Average, interpolated to 8x8 on decode.
 ** Encoder will encode Even/Odd pixels with little or no filtering.
-* Tag=8: 4x8x2 (64 bits)
-** Even/Odd, Horizontal Stagger
-* Tag=9: 4x8x2 (64 bits)
-** Even/Odd, Vertical Stagger
 
 Even/Odd Average:
  A b C d E f G h
  i J k L m N o P
  Q r S t U v W x
  y Z ...
- b=(A+C)/3, i=(A+Q)/2, k=(C+S+J+L)/4, ...
+ b=(A+C)/2, i=(A+Q)/2, k=(C+S+J+L)/4, ...
 
 Averages will be done in terms of interpolation bits.
 
-Horiz Stagger:
- A a B b C c D d
- e E f F g G h H
- I i J j ...
-
-Vert Stagger:
- A e B f
- a E b F
-
-
+ 
 == Bytestream Serialization ==
 
 A bytestream serialization may be used which may be more compact than the raw blocks.
