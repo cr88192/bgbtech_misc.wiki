@@ -94,6 +94,7 @@ Single axis blocks will generally interpolate only along Y, assuming U and V to 
 
 YUV data will be packed end-to-end in blocks if less than the normal amount of bits is used. Ex: 4.10 will have the UV data start at byte 32 rather than 40.
 
+
 == Alpha Channel ==
 
 If an alpha channel is used, then the block format will be 512 bits, but only 384 bits will be used for the pixel data. The remaining 128 bits will be used for the alpha channel.
@@ -111,7 +112,18 @@ If an alpha channel is used, then the block format will be 512 bits, but only 38
 * Tag=4: 2x2x2 (8 bits)
 * Tag=5: 4x4x2 (32 bits)
 * Tag=6: 4x8x2 (64 bits)
+** Alpha is encoded at 1/2 horizontal resolution.
+* Tag=7: 4x8x2 (64 bits)
 ** Even/Odd Pixels, interpolated to 8x8
+
+Even/Odd:
+ A b C d E f G h
+ i J k L m N o P
+ Q r S t U v W x
+ y Z ...
+ b=(A+C+J)/3, i=(A+J+Q)/3, k=(C+S+J+L)/4, ...
+
+Averages will be done in terms of interpolation bits.
 
 
 == Bytestream Serialization ==
@@ -186,7 +198,7 @@ Will be similar to the bytestream serialization, except using an entropy-coded b
 
 The bitstream will be encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
 
-Adaptive Rice with Length Limiting will be used for commands and values.
+Adaptive Rice with Length Limiting (AdRiceLL) will be used for commands and values.
 This consists of a unary coded Q value followed by Rk suffix bits.
 The Rk value is updated after every symbol depending on the value of Q.
 
@@ -203,7 +215,7 @@ Commands will be encoded using SMTF.
 Masks will be encoded with a variant of SMTF:
 * 0: Use current mask.
 * 1..256: SMTF coded mask symbol.
-* LSB indicates whether the selected mask should replace the currently active mask.
+* LSB of the mask symbol's value indicates whether the selected mask should replace the currently active mask.
 ** 0: The mask is only used for the current color vector.
 ** 1: The mask replaces the currently active mask.
 
