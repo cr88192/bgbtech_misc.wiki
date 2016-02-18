@@ -1,0 +1,25 @@
+BT Neural Cube
+
+Each "Neuron" is 512 bits and they are organized in a cube.
+* X and Y are the "plane" side of the cube.
+* The minimum Z, or values less than 0, serve as inputs.
+* The maximum Z serves as the output face.
+
+ Bytes  0-15: Neuron State
+ Bytes 16-63: Dendrite State
+
+* Dendrite:
+**   0-7: Weight (FFP8)
+**   8-15: Last Activation
+**   16-31: Relative Offset (5.5.6)
+***     Offsets are relative to the current neuron.
+***  Bias is 16 for X and Y, and 32 for Z.
+***  Neurons may form loops.
+
+
+FFP8:
+* Small Sign-Folded Float8
+* S.E4.F3
+* Value is folded and biased by 128.
+** 0x00=-Inf, 0xFF=+Inf, 128=0
+** There are no NaNs or denormals.
