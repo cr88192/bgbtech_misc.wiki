@@ -28,3 +28,4 @@ FFP8:
 * Value is folded and biased by 128.
 ** 0x00=-Inf, 0xFF=+Inf, 128=0
 ** There are no NaNs or denormals.
+* Exponent bias is 7.
