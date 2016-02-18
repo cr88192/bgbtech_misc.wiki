@@ -18,6 +18,7 @@ Neuron:
 * Byte 2: Current Activation
 ** Current activation for this neuron.
 ** Recalculated each tick.
+** Act=Act*0.5+SumWeights.
 * Byte 3: Average Activation
 ** Weights are automatically tuned to try to maintain a 50% activation (0.5).
 ** Values here outside 0.0 to 1.0 will cause weights to decay.
