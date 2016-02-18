@@ -1,26 +1,35 @@
 BT Neural Cube
 
-Each "Neuron" is 512 bits and they are organized in a cube.
+Each Neuron is 512 bits and they are organized in a cube.
 * X and Y are the "plane" side of the cube.
-* The minimum Z, or values less than 0, serve as inputs.
+* The space below the Z=0 plane will be used for inputs.
 * The maximum Z serves as the output face.
+* Values outside the X/Y for the cube will decay
 
- Bytes  0-15: Neuron State
- Bytes 16-63: Dendrite State
+* Bytes  0-15: Neuron State
+* Bytes 16-63: Dendrite State
+** There will be up to 12 dendrites for each neuron.
+** A weight value of 0 indicates an inactive dendrite.
+** During training, an inactive dendrite may connect randomly.
 
 Neuron:
 * Byte 0: Type Tag
-* Byte 1: Current Activation
-* Byte 2: Average Activation
+* Byte 1: State
+* Byte 2: Current Activation
+** Current activation for this neuron.
+** Recalculated each tick.
+* Byte 3: Average Activation
 ** Weights are automatically tuned to try to maintain a 50% activation (0.5).
+** Values here outside 0.0 to 1.0 will cause weights to decay.
+
 
 Dendrite:
-*   0-7: Weight (FFP8)
-*   8-15: Last Activation
-*   16-31: Relative Offset (5.5.6)
-**     Offsets are relative to the current neuron.
-**  Bias is 16 for X and Y, and 32 for Z.
-**  Neurons may form loops.
+* 0-7: Weight (FFP8)
+* 8-15: Last Activation
+* 16-31: Relative Offset (5.5.6)
+** Offsets are relative to the current neuron.
+** Bias is 16 for X and Y, and 32 for Z.
+** Neurons may form loops.
 
 
 FFP8:
