@@ -22,7 +22,8 @@ Neuron:
 * Byte 3: Average Activation
 ** Weights are automatically tuned to try to maintain a 50% activation (0.5).
 ** Values here outside 0.0 to 1.0 will cause weights to decay.
-
+* Byte 4: FeedbackError
+** Error value used for back-propagation.
 
 Dendrite:
 * 0-7: Weight (FFP8)
@@ -31,7 +32,8 @@ Dendrite:
 ** Offsets are relative to the current neuron.
 ** Bias is 16 for X and Y, and 32 for Z.
 ** Neurons may form loops.
-
+* Possible:
+** Evaluate the use of smaller weights.
 
 FFP8:
 * Small Signed+Folded Float8
@@ -40,3 +42,9 @@ FFP8:
 ** Values are stored XORed by the sign.
 * There are no NaNs or denormals.
 * Exponent bias is 7.
+
+
+Evaluation:
+* Neurons are evaluated in X/Y order.
+* Forward propagation, the network is evaluated from Z=0 to Z=n-1
+* Back propagation, the network is evaluated from Z=n-1 to Z=0
