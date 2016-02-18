@@ -34,6 +34,9 @@ Dendrite:
 ** Neurons may form loops.
 * Possible:
 ** Evaluate the use of smaller weights.
+*** 0-4: Wf
+*** 5-8: La
+*** 9-15: Offset (5x5x5)
 
 FFP8:
 * Small Signed+Folded Float8
