@@ -12,6 +12,7 @@ Neuron:
 * Byte 0: Type Tag
 * Byte 1: Current Activation
 * Byte 2: Average Activation
+** Weights are automatically tuned to try to maintain a 50% activation (0.5).
 
 Dendrite:
 *   0-7: Weight (FFP8)
@@ -23,9 +24,9 @@ Dendrite:
 
 
 FFP8:
-* Small Sign-Folded Float8
+* Small Signed+Folded Float8
 * S.E4.F3
-* Value is folded and biased by 128.
-** 0x00=-Inf, 0xFF=+Inf, 128=0
-** There are no NaNs or denormals.
+* 0x00=0, 0x7F=+Inf, 0x80=-Inf
+** Values are stored XORed by the sign.
+* There are no NaNs or denormals.
 * Exponent bias is 7.
