@@ -5,7 +5,7 @@ Colorspace:
 * LDR 10/12, YUV values are between 0 and 1023 or 4095, representing a normalized colorspace.
 * HDR 16, YUV values encode 16-bit color points representing half-float values.
 ** Values may be encoded directly (unsigned) or with offset+inversion (signed).
-*** Y'=(Y^(((Y<<16)>>31)&(~32768)))+32768;
+*** Y'=(Y^(((Y&lt;&lt;16)&gt;&gt;31)&(~32768)))+32768;
 
 
 == Canonical Meta-Block ==
