@@ -14,6 +14,8 @@ VLI (prefix, suffix bytes, nominal range):
 * 0xC0..0xDF, x3,  0x00200000..0x0FFFFFFF
 * 0xE0..0xEF, x4,  0x10000000..0xFFFFFFFF
 
+SVLI: Signed VLI, which consists of a VLI with the sign folded into the LSB.
+
 
 === Headers ===
 
@@ -27,19 +29,27 @@ Headers:
 *** Negative lengths mean the data is must-understand.
 * A tag value of 0 will be a special case, encoding the end of the header list and the start of the image data.
 
-* Header -1: Image Size
-** Followed by VLIs encoding the X and Y resolution.
-* Header -2: Frame Type
-** VLI encodes type:
-*** Bits 0-2: Macroblock Layout
-*** Bits 3/4:
-**** 0=LDR 8
-**** 1=LDR 12
-**** 2=HDR 16 (Half-Float)
-*** Bits 5/6:
-**** 0=Default Colorspace (Below)
-**** 1=YCbCr
-**** 2=RCT
+Header -1: Image Size
+* Followed by VLIs encoding the X and Y resolution.
+
+Header -2: Frame Type
+* VLI encodes type:
+** Bits 0-2: Macroblock Layout
+** Bits 3/4:
+*** 0=LDR 8
+*** 1=LDR 12
+*** 2=HDR 16 (Half-Float)
+** Bits 5/6:
+*** 0=Default Colorspace (Below)
+*** 1=YCbCr
+*** 2=RCT
+
+Header -4: Y Quantization Table
+Header -5: UV Quantization Table
+* Consist of a series of SVLI values.
+* Values > 0 will encode the quantization factor for a coefficient.
+* Values < 1 will repeat the prior value N times.
+* These will be encoded in zigzag order.
 
 
 === Macroblock ===
@@ -85,7 +95,7 @@ This will be applied both to every row, and then to every column, in order to tr
 
 === Block Serialization ===
 
-Will consist of a DC coefficient, followed by a list of AC coefficients. The AC coefficients will use RLE compression to eliminate any runs of zeroes.
+Will consist of a DC coefficient, followed by a list of AC coefficients. The AC coefficients will use RLE compression to eliminate any runs of zeroes. They will be encoded in the block in zigzag order.
 
 The DC coefficient will be stored as the difference from the prior DC coefficient for the same component.
 
