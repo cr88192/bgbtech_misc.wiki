@@ -5,13 +5,41 @@ BTIC2E is similar in premise to JPEG (ITU T.81) except:
 * Image will be encoded in terms of rows of macroblocks.
 ** Each row will start with a VLI encoding the number of bytes used by this row.
 ** Each row will be encoded independently with predictors reset to default values.
+** An encoder may produce row VLIs with overlong values.
 
-VLI (prefix, suffix bytes, range):
-* 0x00..0x7F x0,  0x00000000..0x0000007F
-* 0x80..0xBF x1,  0x00000080..0x00003FFF
-* 0xC0..0xDF x2,  0x00004000..0x001FFFFF
-* 0xC0..0xDF x3,  0x00200000..0x0FFFFFFF
-* 0xE0..0xEF x4,  0x10000000..0xFFFFFFFF
+VLI (prefix, suffix bytes, nominal range):
+* 0x00..0x7F, x0,  0x00000000..0x0000007F
+* 0x80..0xBF, x1,  0x00000080..0x00003FFF
+* 0xC0..0xDF, x2,  0x00004000..0x001FFFFF
+* 0xC0..0xDF, x3,  0x00200000..0x0FFFFFFF
+* 0xE0..0xEF, x4,  0x10000000..0xFFFFFFFF
+
+
+=== Headers ===
+
+Headers:
+* Prior to the start of the image data, there will be a series of headers
+* The headers will consist of a tag, which will be a signed VLI
+** Negative tags will consist of a raw tag followed by data.
+*** These are implicitly must-understand.
+** Positive tags will be followed by a signed length and data.
+*** Positive lengths mean data which may be safely ignored.
+*** Negative lengths mean the data is must-understand.
+* A tag value of 0 will be a special case, encoding the end of the header list and the start of the image data.
+
+* Header -1: Image Size
+** Followed by VLIs encoding the X and Y resolution.
+* Header -2: Frame Type
+** VLI encodes type:
+*** Bits 0-2: Macroblock Layout
+*** Bits 3/4:
+**** 0=LDR 8
+**** 1=LDR 12
+**** 2=HDR 16 (Half-Float)
+*** Bits 5/6:
+**** 0=Default Colorspace (Below)
+**** 1=YCbCr
+**** 2=RCT
 
 
 === Macroblock ===
