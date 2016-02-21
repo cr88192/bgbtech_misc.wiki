@@ -58,14 +58,23 @@ Header -5: UV Quantization Table
 Each macroblock will be 8x8 or 16x16. Several Layouts will be defined:
 * 1=Mono
 ** Y blocks only
+** Image will be monochromatic.
 * 2=4:4:4
 ** Y block, U block, V block
+** Each pixel has its own chroma values.
 * 3=4:2:2
 ** 4x Y block, 2x U block, 2x V block
+** Chroma will be reduced by 1/2 horizontally.
 * 4=4:2:0
 ** 4x Y block, U block, V block
+** Chroma will be reduced by 1/2 horizontally and vertically.
 
 A header will encode the layout.
+
+The image data will consist of individually coded rows of macroblocks each with their own length prefix.
+* The VLI for a row may be longer than that needed to encode a given number of bytes for the row.
+* A row may contain more bytes than that needed for the coded blocks within the row.
+** Any bytes following the end of the last macroblock in a row are to be ignored.
 
 
 === Colorspace ===
