@@ -46,8 +46,8 @@ Header -2: Frame Type
 
 Header -4: Y Quantization Table
 * Consist of a series of SVLI values, representing coefficients 0..63 in zigzag order.
-* Values > 0 will encode the quantization factor for a coefficient.
-* Values < 1 will repeat the prior value N times.
+* Values greater than 0 will encode the quantization factor for a coefficient.
+* Values less than 0 will repeat the prior value N times.
 
 Header -5: UV Quantization Table
 * Same format as the Y quantization table.
