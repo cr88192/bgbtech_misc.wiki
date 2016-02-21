@@ -45,11 +45,12 @@ Header -2: Frame Type
 *** 2=RCT
 
 Header -4: Y Quantization Table
-Header -5: UV Quantization Table
-* Consist of a series of SVLI values.
+* Consist of a series of SVLI values, representing coefficients 0..63 in zigzag order.
 * Values > 0 will encode the quantization factor for a coefficient.
 * Values < 1 will repeat the prior value N times.
-* These will be encoded in zigzag order.
+
+Header -5: UV Quantization Table
+* Same format as the Y quantization table.
 
 
 === Macroblock ===
