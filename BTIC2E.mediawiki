@@ -1,4 +1,4 @@
-BTIC2E is similar in premise to JPEG (ITU T.81) except:
+BTIC2E is similar in premise to the original JPEG format except:
 * A byte-based block serialization is used rather than Huffman coded VLC;
 * A blocky version of the Haar Wavelet is used in place of the DCT;
 * A cheaper colorspace is used.
@@ -6,6 +6,8 @@ BTIC2E is similar in premise to JPEG (ITU T.81) except:
 ** Each row will start with a VLI encoding the number of bytes used by this row.
 ** Each row will be encoded independently with predictors reset to default values.
 ** An encoder may produce row VLIs with overlong values.
+* Different header structure.
+* ...
 
 
 === VLI ===
