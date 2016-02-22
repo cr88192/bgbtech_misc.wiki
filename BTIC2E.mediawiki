@@ -98,7 +98,7 @@ YUV to RGB:
 
 Bias will be 128 for LDR 8, 2048 for LDR 12, and 0x4000 for HDR 16.
 
-With HDR 16, values will map between -32768 and 32767. Negative values will be stored sign extended and with the low 15 bits inverted.
+With HDR 16, values will map between -32768 and 32767. Negative Half-Float values will be stored sign extended and with the low 15 bits inverted.
 
 
 === Blocky Haar ===
