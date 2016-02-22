@@ -130,11 +130,13 @@ The DC coefficient will be stored as the difference from the prior DC coefficien
 AC Coefficients:
 * 0zzz-vvvv
 ** 0-7 zeroes, value -8 .. 7
-** The value 0x00 will be special and will signal the end of a block (EOB).
+** AC: The value 0x00 will be special and will signal the end of a block (EOB).
 * 100z-zzzv
-** 8-23 zeroes, value -1 | 1
+** AC: 8-23 zeroes, value -1 | 1
+** DC: Invalid
 * 101z-zzzz
-** 1-32 zeroes
+** AC: 1-32 zeroes
+** DC: 0xA0=Empty Block
 * 110z-zvvv vvvv-vvvv
 ** 0-3 zeroes, value -1024 .. 1023
 * 1110-vvvv vvvv-vvvv vvvv-vvvv
@@ -150,5 +152,8 @@ DC coefficients will use the same basic coding, except:
 * A zero run values of 0 will indicate a normal block (DC+AC coeffs).
 * Zero run value of 1 will indicate a block with only a DC coefficient (Implicit EOB).
 * Other zero values are reserved.
-* 0xA0 will encode an absent (single color) block (DC difference will be 0, no AC coefficients are encoded).
-* 0xA1 .. 0xBF will be reserved for encoding special commands.
+* 0xA0..0xBF will be reserved for block-level commands:
+** 0xA0 will encode an absent (single color) block (DC difference will be 0, no AC coefficients are encoded).
+** 0xA1, At the start of a macroblock, will indicate that the macroblock should be skipped.
+*** Any pixels in the block will be left unchanged from the previous frame.
+** 0xAF, Ignored at the start of a block. Intended as a debugging command.
