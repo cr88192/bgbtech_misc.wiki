@@ -81,13 +81,15 @@ The image data will consist of individually coded rows of macroblocks each with 
 
 RGB to YUV:
 * Y=(3R+4G+B)/8
-* U=(B-Y)/2+128
-* V=(R-Y)/2+128
+* U=(B-Y)/2+Bias
+* V=(R-Y)/2+Bias
 
 YUV to RGB:
-* B=Y+((U-128)*2)
-* R=Y+((V-128)*2)
+* B=Y+((U-Bias)*2)
+* R=Y+((V-Bias)*2)
 * G=(8Y-3R-B)/4
+
+Bias will be 128 for LDR 8, 2048 for LDR 12, and 0x4000 for HDR16.
 
 
 === Blocky Haar ===
@@ -102,6 +104,14 @@ This will be applied over 8 pixels (A0 .. A7):
 
 This will be applied both to every row, and then to every column, in order to transform an 8x8 block.
 
+Change:
+* B0=A0+A1, B1=A2+A3, B2=A4+A5, B3=A6+A7, B4=(B0/2)-A1, B5=(B1/2)-A3, B6=(B2/2)-A5, B7=(B3/2)-A7
+* C0=B0+B1, C1=B2+B3, C2=(C0/2)-B1, C5=(C1/2)-B3
+* D0=C0+C1, D1=(D0/2)-C1
+* Output: D0, D1, C2, C3, B4, B5, B6, B7
+
+While the prior compressed better, it was more prone to introducing ugly artifacts.
+
 
 === Block Serialization ===
 
@@ -112,7 +122,7 @@ The DC coefficient will be stored as the difference from the prior DC coefficien
 AC Coefficients:
 * 0zzz-vvvv
 ** 0-7 zeroes, value -8 .. 7
-** The value 0x00 will be special and will signal the end of a block.
+** The value 0x00 will be special and will signal the end of a block (EOB).
 * 100z-zzzv
 ** 8-23 zeroes, value -1 | 1
 * 101z-zzzz
@@ -128,7 +138,7 @@ Value will be sign-folded in 0, -1, 1, -2, 2, ... order.
 
 DC coefficients will use the same basic coding, except:
 * A zero run values of 0 will indicate a normal block (DC+AC coeffs).
-* Zero run value of 1 will indicate a block with only a DC coefficient.
+* Zero run value of 1 will indicate a block with only a DC coefficient (Implicit EOB).
 * Other zero values are reserved.
 * 0xA0 will encode an absent (single color) block (DC difference will be 0, no AC coefficients are encoded).
 * 0xA1 .. 0xBF will be reserved for encoding special commands.
