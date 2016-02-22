@@ -148,7 +148,7 @@ AC Coefficients:
 * 1111-1000 vvvv-vvvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
 ** Value -2G .. 2G
 
-
+Modified Scheme:
 * 110v vvvv
 ** V=16..47, -24..23
 * 1110 zzvv vvvv-vvvv
