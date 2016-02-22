@@ -29,7 +29,7 @@ Headers:
 *** These are implicitly must-understand.
 ** Positive tags will be followed by a signed length and data.
 *** Positive lengths mean data which may be safely ignored.
-*** Negative lengths mean the data is must-understand.
+*** Negative lengths mean the data is must-understand (The absolute value is used as the length).
 * A tag value of 0 will be a special case, encoding the end of the header list and the start of the image data.
 
 Header -1: Image Size
@@ -58,7 +58,7 @@ Header -5: UV Quantization Table
 
 === Macroblock ===
 
-Each macroblock will be 8x8 or 16x16. Several Layouts will be defined:
+Each macroblock will be 8x8, 16x8, or 16x16. Several Layouts will be defined:
 * 0=4:2:0 (Default)
 ** 4x Y block, U block, V block
 ** Chroma will be reduced by 1/2 horizontally and vertically.
@@ -96,7 +96,9 @@ YUV to RGB:
 * R=Y+((V-Bias)*2)
 * G=(8Y-3R-B)/4
 
-Bias will be 128 for LDR 8, 2048 for LDR 12, and 0x4000 for HDR16.
+Bias will be 128 for LDR 8, 2048 for LDR 12, and 0x4000 for HDR 16.
+
+With HDR 16, values will map between -32768 and 32767. Negative values will be stored sign extended and with the low 15 bits inverted.
 
 
 === Blocky Haar ===
@@ -104,20 +106,12 @@ Bias will be 128 for LDR 8, 2048 for LDR 12, and 0x4000 for HDR16.
 Nominally, a pair of values (A, B) is transformed into a new pair (C, D) as C=A+B, D=(C/2)-B.
 
 This will be applied over 8 pixels (A0 .. A7):
-* B0=A0+A4, B1=A1+A5, B2=A2+A6, B3=A3+A7, B4=(B0/2)-A4, B5=(B1/2)-A5, B6=(B2/2)-A6, B7=(B3/2)-A7
-* C0=B0+B2, C1=B1+B3, C2=(C0/2)-B2, C5=(C1/2)-B3
-* D0=C0+C1, D1=(D0/2)-C1
-* Output: D0, D1, C2, C3, B4, B5, B6, B7
-
-This will be applied both to every row, and then to every column, in order to transform an 8x8 block.
-
-Change:
 * B0=A0+A1, B1=A2+A3, B2=A4+A5, B3=A6+A7, B4=(B0/2)-A1, B5=(B1/2)-A3, B6=(B2/2)-A5, B7=(B3/2)-A7
 * C0=B0+B1, C1=B2+B3, C2=(C0/2)-B1, C5=(C1/2)-B3
 * D0=C0+C1, D1=(D0/2)-C1
 * Output: D0, D1, C2, C3, B4, B5, B6, B7
 
-While the prior compressed better, it was more prone to introducing ugly artifacts.
+This will be applied both to every row, and then to every column, in order to transform an 8x8 block.
 
 
 === Block Serialization ===
