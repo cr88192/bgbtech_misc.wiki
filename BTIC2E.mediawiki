@@ -7,6 +7,9 @@ BTIC2E is similar in premise to JPEG (ITU T.81) except:
 ** Each row will be encoded independently with predictors reset to default values.
 ** An encoder may produce row VLIs with overlong values.
 
+
+=== VLI ===
+
 VLI (prefix, suffix bytes, nominal range):
 * 0x00..0x7F, x0,  0x00000000..0x0000007F
 * 0x80..0xBF, x1,  0x00000080..0x00003FFF
@@ -30,7 +33,7 @@ Headers:
 * A tag value of 0 will be a special case, encoding the end of the header list and the start of the image data.
 
 Header -1: Image Size
-* Followed by VLIs encoding the X and Y resolution.
+* Followed by UVLIs encoding the X and Y resolution.
 
 Header -2: Frame Type
 * VLI encodes type:
@@ -56,18 +59,22 @@ Header -5: UV Quantization Table
 === Macroblock ===
 
 Each macroblock will be 8x8 or 16x16. Several Layouts will be defined:
+* 0=4:2:0 (Default)
+** 4x Y block, U block, V block
+** Chroma will be reduced by 1/2 horizontally and vertically.
+** Macroblock is 16x16
 * 1=Mono
 ** Y blocks only
 ** Image will be monochromatic.
+** Macroblock is 8x8
 * 2=4:4:4
 ** Y block, U block, V block
 ** Each pixel has its own chroma values.
+** Macroblock is 8x8
 * 3=4:2:2
-** 4x Y block, 2x U block, 2x V block
+** 2x Y block, U block, V block
 ** Chroma will be reduced by 1/2 horizontally.
-* 4=4:2:0
-** 4x Y block, U block, V block
-** Chroma will be reduced by 1/2 horizontally and vertically.
+** Macroblock is 16x8
 
 A header will encode the layout.
 
