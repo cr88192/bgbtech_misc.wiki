@@ -15,11 +15,14 @@ VLI (prefix, suffix bytes, nominal range):
 * 0x80..0xBF, x1,  0x00000080..0x00003FFF
 * 0xC0..0xDF, x2,  0x00004000..0x001FFFFF
 * 0xE0..0xEF, x3,  0x00200000..0x0FFFFFFF
-* 0xF0..0xF0, x4,  0x10000000..0xFFFFFFFF
+* 0xF0      , x4,  0x10000000..0xFFFFFFFF
 
 VLI, 64 Bit:
 * 0xF0..0xF7, x4,  0x0000000010000000..0x00000007FFFFFFFF
 * 0xF8..0xFB, x5,  0x0000000800000000..0x000003FFFFFFFFFF
+* 0xFC..0xFD, x6,  0x0000040000000000..0x0001FFFFFFFFFFFF
+* 0xFE      , x7,  0x0002000000000000..0x00FFFFFFFFFFFFFF
+* 0xFF      , x8,  0x0100000000000000..0xFFFFFFFFFFFFFFFF
 
 SVLI: Signed VLI, which consists of a VLI with the sign folded into the LSB.
 
@@ -138,6 +141,8 @@ AC Coefficients:
 ** Value -524288 .. 524287
 * 1111-0vvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
 ** Value -64M .. 64M
+* 1111-1000 vvvv-vvvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
+** Value -2G .. 2G
 
 Value will be sign-folded in 0, -1, 1, -2, 2, ... order.
 
