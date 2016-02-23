@@ -133,8 +133,9 @@ AC Coefficients:
 * 0zzz-vvvv
 ** 0-7 zeroes, value -8 .. 7
 ** AC: The value 0x00 will be special and will signal the end of a block (EOB).
-* 100z-zzzv
-** AC: 8-23 zeroes, value -1 | 1
+** DC: 0x10 Will signal an empty block.
+* 100z-zzvv
+** AC: 8-15 zeroes, values: -1, 1, -2, 2
 ** DC: Invalid
 * 101z-zzzz
 ** AC: 1-32 zeroes
