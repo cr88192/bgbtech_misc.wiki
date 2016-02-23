@@ -140,7 +140,7 @@ AC Coefficients:
 * 101z-zzzz
 ** AC: 1-32 zeroes
 * 110v-vvvv
-** V=16..47, -24..23
+** Values -24..23 (V=16..47)
 * 1110-zzvv vvvv-vvvv
 ** 0-3 zeroes, value -512..511
 * 1111-00zz vvvv-vvvv vvvv-vvvv
