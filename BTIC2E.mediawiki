@@ -163,3 +163,4 @@ DC coefficients will use the same basic coding, except:
 *** Any pixels in the block will be left unchanged from the previous frame.
 ** 0xAF, Ignored at the start of a block. Intended as a debugging command.
 *** Not to be used outside of debugging.
+*** Its purpose is to help detect if blocks start and end at the expected location.
