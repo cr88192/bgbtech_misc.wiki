@@ -139,9 +139,9 @@ AC Coefficients:
 ** DC: Invalid
 * 101z-zzzz
 ** AC: 1-32 zeroes
-* 110v vvvv
+* 110v-vvvv
 ** V=16..47, -24..23
-* 1110 zzvv vvvv-vvvv
+* 1110-zzvv vvvv-vvvv
 ** 0-3 zeroes, value -512..511
 * 1111-00zz vvvv-vvvv vvvv-vvvv
 ** 0-3 zeroes, Value -32768..32767
