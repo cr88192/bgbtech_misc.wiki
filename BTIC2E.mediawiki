@@ -158,6 +158,8 @@ DC coefficients will use the same basic coding, except:
 * Other zero values are reserved.
 * 0xA0..0xBF will be reserved for block-level commands:
 ** 0xA0 will encode an absent (single color) block (DC difference will be 0, no AC coefficients are encoded).
+*** Replaced with 0x10.
 ** 0xA1, At the start of a macroblock, will indicate that the macroblock should be skipped.
 *** Any pixels in the block will be left unchanged from the previous frame.
 ** 0xAF, Ignored at the start of a block. Intended as a debugging command.
+*** Not to be used outside of debugging.
