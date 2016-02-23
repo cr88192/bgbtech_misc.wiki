@@ -138,27 +138,16 @@ AC Coefficients:
 ** DC: Invalid
 * 101z-zzzz
 ** AC: 1-32 zeroes
-** DC: 0xA0=Empty Block
-* 110z-zvvv vvvv-vvvv
-** 0-3 zeroes, value -1024 .. 1023
-* 1110-vvvv vvvv-vvvv vvvv-vvvv
-** Value -524288 .. 524287
-* 1111-0vvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
-** Value -64M .. 64M
-* 1111-1000 vvvv-vvvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
-** Value -2G .. 2G
-
-Modified Scheme:
 * 110v vvvv
 ** V=16..47, -24..23
 * 1110 zzvv vvvv-vvvv
-** 0-3 zeroes, value -512 .. 511
-* 1111-00vv vvvv-vvvv vvvv-vvvv
-** Value -131072 .. 131071
-* 1111-01vv vvvv-vvvv vvvv-vvvv vvvv-vvvv
-** Value -32M .. 32M
+** 0-3 zeroes, value -512..511
+* 1111-00zz vvvv-vvvv vvvv-vvvv
+** 0-3 zeroes, Value -32768..32767
+* 1111-01zz vvvv-vvvv vvvv-vvvv vvvv-vvvv
+** 0-3 zeroes, Value -8M..8M
 * 1111-1000 vvvv-vvvv vvvv-vvvv vvvv-vvvv vvvv-vvvv
-** Value -2G .. 2G
+** Value -2G..2G
 
 Value will be sign-folded in 0, -1, 1, -2, 2, ... order.
 
