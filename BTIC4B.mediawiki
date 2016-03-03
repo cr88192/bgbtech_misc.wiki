@@ -1,4 +1,4 @@
-BTIC4B is meant as a reasonably high-speed codec design. Quality/bitrate is a somewhat lower priority than making it fast. An example possible use-case is single-threaded real-time encoding of 4K video sequences.
+BTIC4B is meant as a reasonably high-speed codec design. Quality/bitrate is a somewhat lower priority than making it fast. Its primary use-case is real-time encoding of 4K video sequences.
 
 Colorspace:
 * LDR 8, YUV values are between 0 and 255, representing a normalized colorspace.
@@ -10,9 +10,13 @@ Colorspace:
 
 == Canonical Meta-Block ==
 
+Metablocks are an intermediate representation for blocks inside the codec.
+The specifics of the metablock format need not apply to its serialized form, but they may be related.
+
+The metablocks may be 384 or 512 bits in the current form.
+
 8x8 blocks: Nominal=384 Bits, Ext=512 bits
 
- Block Type 0 (Y8x8x3 + UV4x4x2, 4:2:0)
  Bytes 0-15: Color Vector
     0: BlockType
     4: Cy:U16
@@ -21,45 +25,25 @@ Colorspace:
    10: Dy:U16
    12: Du:U16
    14: Dv:U16
+ Bytes 16-47: YUV Data (384 bit block)
+ Bytes 48-63: YUV Data (512 bit block)
+
+ 8x8x3+4x4x2 (4:2:0, 384 bit)
  Bytes 16-39: Y Data (8x8x3 bpp)
  Bytes 40-43: U Data (4x4x2 bpp)
  Bytes 44-47: V Data (4x4x2 bpp)
 
- Block Type 8 (512 bit, Y8x8x3 + UV4x8x3, 4:2:2)
- Bytes 0-15: Color Vector
-    0: BlockType
-    4: Cy:U16
-    6: Cu:U16
-    8: Cv:U16
-   10: Dy:U16
-   12: Du:U16
-   14: Dv:U16
+ 8x8x3+4x8x3 (4:2:2, 512 bit)
  Bytes 16-39: Y Data (8x8x3 bpp)
  Bytes 40-51: U Data (4x8x3 bpp)
  Bytes 52-63: V Data (4x8x3 bpp)
 
- Block Type 9 (512 bit, YUV8x8x2, 4:4:4)
- Bytes 0-15: Color Vector
-    0: BlockType
-    4: Cy:U16
-    6: Cu:U16
-    8: Cv:U16
-   10: Dy:U16
-   12: Du:U16
-   14: Dv:U16
+ 8x8x2+8x8x2 (4:4:4, 512 bit)
  Bytes 16-31: Y Data (8x8x2)
  Bytes 32-47: U Data (8x8x2)
  Bytes 48-63: V Data (8x8x2)
 
- Block Type 10 (512 bit, Y8x8x4+UV4x4x4, 4:2:0)
- Bytes 0-15: Color Vector
-    0: BlockType
-    4: Cy:U16
-    6: Cu:U16
-    8: Cv:U16
-   10: Dy:U16
-   12: Du:U16
-   14: Dv:U16
+ 8x8x4+4x4x4 (4:2:0, 512 bit)
  Bytes 16-47: Y Data (8x8x4 bpp)
  Bytes 48-55: U Data (4x4x4 bpp)
  Bytes 56-63: V Data (4x4x4 bpp)
@@ -104,7 +88,7 @@ YUV data will be packed end-to-end in blocks if less than the normal amount of b
 
 == Alpha Channel ==
 
-If an alpha channel is used, then the block format will be 512 bits, but only 384 bits will be used for the pixel data. The remaining 128 bits will be used for the alpha channel.
+If an alpha channel is used, then the metablock format will be 512 bits, but only 384 bits may be used for the pixel data. The remaining 128 bits will be used for the alpha channel.
 
  0: Tag
  2: Ca
