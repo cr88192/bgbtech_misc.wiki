@@ -120,6 +120,10 @@ Even/Odd Average:
 
 It is undefined whether the average is in terms of pixel values or between the index values.
 
+A cheaper approximation of this may divide the block into 4x2 sub-blocks:
+ A b C d
+ e F g H
+ b=(A+C)/2, d=(C+H)/2, e=(A+F)/2, g=(F+H)/2
  
 == Bytestream Serialization ==
 
