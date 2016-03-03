@@ -93,7 +93,7 @@ If an alpha channel is used, then the metablock format will be 512 bits, but onl
  0: Tag
  2: Ca
  4: Da
-
+ 
  8-15: Alpha Data
 
 * Tag=0: Flat
@@ -102,13 +102,13 @@ If an alpha channel is used, then the metablock format will be 512 bits, but onl
 * Tag=3: 8x8x1 (64 bits)
 * Tag=4: 2x2x2 (8 bits)
 * Tag=5: 4x4x2 (32 bits)
-* Tag=6: 4x8x2 (64 bits)
+* Tag=6: 4x4x3 (48 bits)
+* Tag=7: 4x8x2 (64 bits)
 ** Even/Odd Pixel Average, interpolated to 8x8 on decode.
 ** Encoder will encode Even/Odd pixels with little or no filtering.
-
-* Tag=7: 4x8x2 (64 bits)
+* Tag=8: 4x8x2 (64 bits)
 ** Alpha is encoded at 1/2 horizontal resolution.
-* Tag=8: 8x4x2 (64 bits)
+* Tag=9: 8x4x2 (64 bits)
 ** Alpha is encoded at 1/2 vertical resolution.
 
 Even/Odd Average:
