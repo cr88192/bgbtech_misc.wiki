@@ -22,7 +22,7 @@ Embedding in [[BTEMP]] will use 'VS1H'.
 Currently, BTIC1H will not define use of an Alpha channel, but this may be added as a future extension.
 
 
-=== Basic TLV Format ===
+== Basic TLV Format ==
 
 For the top-level structure, a TLV format will be used.
 This may be used for headers or extensions or other things.
@@ -83,7 +83,7 @@ VLI (Unsigned, 32-bit)
 Overlong encodings are allowed in most cases.
 
 
-=== Bitstream ===
+== Bitstream ==
 
 Bitstream will be encoded in MSB first order.
 
