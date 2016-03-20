@@ -90,7 +90,12 @@ YUV data will be packed end-to-end in blocks if less than the normal amount of b
 
 If an alpha channel is used, then the metablock format will be 512 bits, but only 384 bits may be used for the pixel data. The remaining 128 bits will be used for the alpha channel.
 
- 0: Tag
+ 0: Ca
+ 2: Da
+ 4- 7: Alpha Bits (Odd/Even, 1bpp)
+ 8-15: Alpha Bits (Even/Odd, 2bpp)
+
+ 0: Z-Tag
  2: Ca
  4: Da
  8-15: Alpha Data
@@ -125,7 +130,12 @@ A cheaper approximation of this may divide the block into 4x2 sub-blocks:
  e F g H
  b=(A+C)/2, d=(C+H)/2, e=(A+F)/2, g=(F+H)/2
 
+Even/Odd+Odd/Even:
+* Even/Odd will generate pixels and serve as a set of predictions (Low/High)
+** Predictors will be based on the lowest and highest adjacent pixel.
+* Odd/Even will choose between the low and high prediction.
  
+
 == Bytestream Serialization ==
 
 A bytestream serialization may be used which may be more compact than the raw blocks.
