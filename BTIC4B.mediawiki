@@ -6,6 +6,7 @@ Colorspace:
 * HDR 16, YUV values encode 16-bit color points representing half-float values.
 ** Values may be encoded directly (unsigned) or with offset+inversion (signed).
 *** Y'=(Y^(((Y&lt;&lt;16)&gt;&gt;31)&(~32768)))+32768;
+*** (Change) Interpret values as signed. Negative side is stored in ones' complement form.
 
 
 == Canonical Meta-Block ==
