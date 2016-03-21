@@ -103,7 +103,7 @@ If an alpha channel is used, then the metablock format will be 512 bits, but onl
  4: Da
  8-15: Alpha Data
 
-Z-Tag: Encoded as a -NaN, with low bits as tag. Escape byte is 0x83.
+Z-Tag: Encoded as a -NaN, with low bits as tag. Escape byte is 0x82 (~(-NaN)).
 
 * Tag=0: Flat
 * Tag=1: 2x2x1 (4 bits)
