@@ -68,7 +68,9 @@ Block Type (Hex):
 * 0F=8x8x2 (128 bit)
 * ..
 * 13=8x8x3 (192 bit)
-* ..
+* (P) 14=Y4x4x2+UV2x2x2 (48 bit, H.4:1:0)
+* (P) 15=Y4x4x2+UV4x4x2 (96 bit, H.4:2:0)
+* (P) 16=Y8x8x2+UV2x2x2 (144 bit, 4:1:0)
 * 17=8x8x4 (256 bit)
 * 18=Y8x8x2+UV4x4x2 (192 bit, 4:2:0)
 * 19=Y8x8x2+UV8x4x2 (N/A)
