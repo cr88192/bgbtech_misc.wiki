@@ -58,7 +58,7 @@ Block Type (Hex):
 * 05=8x4x1 (32 bit)
 * 06=4x8x1 (32 bit)
 * 07=8x8x1 (64 bit)
-* ..
+* R 08
 * 09=2x2x2 (8 bit)
 * 0A=4x2x2 (16 bit)
 * 0B=2x4x2 (16 bit)
@@ -68,18 +68,18 @@ Block Type (Hex):
 * 0F=8x8x2 (128 bit)
 * ..
 * 13=8x8x3 (192 bit)
-* (P) 14=Y4x4x2+UV2x2x2 (48 bit, H.4:1:0)
-* (P) 15=Y4x4x2+UV4x4x2 (96 bit, H.4:2:0)
-* (P) 16=Y8x8x2+UV2x2x2 (144 bit, 4:1:0)
-* 17=8x8x4 (256 bit)
+* 14=8x8x4 (256 bit)
+* P 15=Y4x4x2+UV2x2x2 (48 bit, H.4:1:0)
+* P 16=Y4x4x2+UV4x4x2 (96 bit, H.4:2:0)
+* P 17=Y8x8x2+UV2x2x2 (144 bit, 4:1:0)
 * 18=Y8x8x2+UV4x4x2 (192 bit, 4:2:0)
-* 19=Y8x8x2+UV8x4x2 (N/A)
+* R 19=Y8x8x2+UV8x4x2 (N/A)
 * 1A=Y8x8x2+UV4x8x2 (256 bit, 4:2:2)
 * 1B=Y8x8x2+UV8x8x2 (384 bit, 4:4:4)
 * 1C=Y8x8x3+UV4x4x2 (256 bit, 4:2:0)
 * 1D=Y8x8x4+UV4x4x4 (384 bit, 4:2:0)
 * 1E=Y8x8x3+UV4x8x3 (384 bit, 4:2:2)
-* 1F=Y8x8x3+UV8x8x3 (N/E, 576 bit, 4:4:4)
+* R 1F=Y8x8x3+UV8x8x3 (N/E, 576 bit, 4:4:4)
 
 
 Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order, and words organized to appear as a larger value.
@@ -145,7 +145,7 @@ Even/Odd+Odd/Even:
 
 A bytestream serialization may be used which may be more compact than the raw blocks.
 
-A byte-based representation is used here for performance reasons (entropy coding is better for bitrate, but is slower).
+A byte-based representation may be used here for performance reasons (entropy coding is better for bitrate, but is slower).
 
 
 Will support a byte-stream serialization:
@@ -167,7 +167,8 @@ Will support a byte-stream serialization:
 * 0x47: Disable Feature, byte gives feature.
 * 0x48: Run of flat color blocks.
 ** Followed by byte count, and a color vector for each block.
-
+* 0x49: Absolute Color
+** Encodes a YUVDyuv color vector, though the vector is interpreted as an absolute color.
 
 Color Vector:
 * YUV, YUVD, or YUVDyuv
