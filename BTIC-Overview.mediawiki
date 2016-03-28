@@ -70,6 +70,6 @@ BTIC3x Family:
 * Nothing notable, few designs getting much past initial design.
 
 BTIC4x Family:
-* 4B: Initially rather promising on the speed front.
+* [[BTIC4B]]: Initially rather promising on the speed front.
 ** It is thus far the fastest partial codec I have.
 ** There is a bit of design hair though.
