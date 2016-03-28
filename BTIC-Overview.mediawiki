@@ -3,9 +3,10 @@ What is this?
 
 BTIC?
 * BGBTech Image Codec
-* Its early incarnations exist mostly for animated/videomap textures.
-** In concept, it is similar to how RoQ is used in Doom 3.
+* Its early incarnations exist mostly for animated/videomap textures (in my older 3D engine).
+** In concept, this is similar to how RoQ is used in Doom 3.
 * It has since been applied more to things like streaming video from custom robots and for screen capture.
+** Generally it can also be used as a conventional video codec, but has fewer advantages here.
 
 Why BTIC1x/2x/3x/4x?
 * Though all with related uses, different codecs are done within different families.
@@ -27,6 +28,8 @@ How does BTIC compare with H.264 or VP8?
 * Not so well, as they address very different use cases.
 ** H.264 is reasonably quick to decode via specialized HW, but absent specialized HW is very slow to encode.
 ** Most BTIC variants can be encoded in real-time at HD resolutions on the CPU.
+** Many can achieve faster decoding speeds on the CPU than can H.264 via the hardware decoder (at least on my PC).
+** If you just want to stream or play back video files, the BTIC family probably isn't really the best option.
 
 Can it give high image quality at tiny file sizes?
 * ... No ...
