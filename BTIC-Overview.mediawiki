@@ -34,16 +34,16 @@ Can it give high image quality at tiny file sizes?
 
 
 Notable BTIC1x variants:
-* 1C, an earlier design and one of my more widely used.
+* [[BTIC1C]], an earlier design and one of my more widely used.
 ** It effectively revived BTIC, as 1A and 1B were pretty much failures.
 ** 1C evolved fairly directly out of the Apple RPZA codec.
-* 1D, briefly used.
+* BTIC1D, briefly used.
 ** Initially seen as failure compared with either 1C or DCT codecs.
 ** It used a separate YUV interpolation scheme later adapted to higher-quality blocks in BTIC1H.
-* 1G, meant as a simplistic design for video streaming for robots.
+* [[BTIC1G]], meant as a simplistic design for video streaming for robots.
 ** Uses a byte-based serialization for speed.
 ** Realized that it was plenty fast for the use-case.
-* 1H, meant as a successor to 1G for robot streaming.
+* [[BTIC1H]], meant as a successor to 1G for robot streaming.
 ** Realized that it could be made to do most things 1C did, but did them better.
 ** Uses primarily AdRice coding, initially to facilitate incremental encoding.
 
@@ -51,18 +51,19 @@ Secondary 1x variants:
 * 1A/1B: first experiments.
 ** Used a JPEG-like packaging and was based mostly on LZ-packed indices.
 ** Was fast to decode, but otherwise sucked really hard.
-* 1E: based on "block slicing" but would have sucked so bad as to be basically useless.
-* 1F: initial results looked promising, but design issues would have limited its usefulness.
-* 1I: partial simplification of 1H, but not different enough to be worthwhile.
+* BTIC1E: based on "block slicing" but would have sucked so bad as to be basically useless.
+* BTIC1F: initial results looked promising, but design issues would have limited its usefulness.
+* [[BTIC1I]]: partial simplification of 1H, but not different enough to be worthwhile.
 ** Some aspects of this design were borrowed by 4B.
 
 BTIC2x Family:
 * 2A/2B: Designs based on BTJPEG, but too complex to be worthwhile.
-* 2C: Design was simplified to a JPEG-like subset.
+* [[BTIC2C]]: Design was simplified to a JPEG-like subset.
 ** Basically similar in concept to MPEG-1.
 ** Had neither the speed of 1x variants, and few real advantages over H.263 or H.264 variants.
-* 2D: Failed experiment in being faster than 2C.
-* 2E: Manages to gain speed by switching to a byte serialization and blocky Haar wavelet.
+** Can do alpha channel and HDR at least.
+* BTIC2D: Failed experiment in being faster than 2C.
+* BTIC2E: Manages to gain speed by switching to a byte serialization and blocky Haar wavelet.
 ** Fails to match 1H in terms of speed or Q/bpp.
 
 BTIC3x Family:
