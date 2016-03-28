@@ -1,0 +1,74 @@
+What is this?
+* A FAQ of sorts, but more just me trying to explain what is and is not the purpose of BTIC (particularly the BTIC1x family).
+
+BTIC?
+* BGBTech Image Codec
+* Its early incarnations exist mostly for animated/videomap textures.
+** In concept, it is similar to how RoQ is used in Doom 3.
+* It has since been applied more to things like streaming video from custom robots and for screen capture.
+
+Why BTIC1x/2x/3x/4x?
+* Though all with related uses, different codecs are done within different families.
+* BTIC1x: Focuses on 4x4 blocks using Vector Quantization.
+* BTIC2x: Generally focuses on blocky DCT or WHT with a JPEG-like structure.
+* BTIC3x: Was generally attempts to combine VQ with DCT or WHT.
+** Most designs ended up too complex to make implementation worthwhile.
+* BTIC4x: Thus far basically BTIC1x but with 8x8 pixel blocks.
+
+Commonalities:
+* Most use a similar TLV packaging (originally developed for BTIC1C).
+* Many use some form of entropy coding.
+* Most of the 1x family uses similar block formats and interpolation.
+** Major areas of divergence are in terms of how the blocks are serialized.
+** A number of the designs never got past design or early testing.
+*** Generally this was because serious design flaws became evident.
+
+How does BTIC compare with H.264 or VP8?
+* Not so well, as they address very different use cases.
+** H.264 is reasonably quick to decode via specialized HW, but absent specialized HW is very slow to encode.
+** Most BTIC variants can be encoded in real-time at HD resolutions on the CPU.
+
+Can it give high image quality at tiny file sizes?
+* ... No ...
+* Its design prioritizes speed over quality vs bitrate.
+
+
+Notable BTIC1x variants:
+* 1C, an earlier design and one of my more widely used.
+** It effectively revived BTIC, as 1A and 1B were pretty much failures.
+** 1C evolved fairly directly out of the Apple RPZA codec.
+* 1D, briefly used.
+** Initially seen as failure compared with either 1C or DCT codecs.
+** It used a separate YUV interpolation scheme later adapted to higher-quality blocks in BTIC1H.
+* 1G, meant as a simplistic design for video streaming for robots.
+** Uses a byte-based serialization for speed.
+** Realized that it was plenty fast for the use-case.
+* 1H, meant as a successor to 1G for robot streaming.
+** Realized that it could be made to do most things 1C did, but did them better.
+** Uses primarily AdRice coding, initially to facilitate incremental encoding.
+
+Secondary 1x variants:
+* 1A/1B: first experiments.
+** Used a JPEG-like packaging and was based mostly on LZ-packed indices.
+** Was fast to decode, but otherwise sucked really hard.
+* 1E: based on "block slicing" but would have sucked so bad as to be basically useless.
+* 1F: initial results looked promising, but design issues would have limited its usefulness.
+* 1I: partial simplification of 1H, but not different enough to be worthwhile.
+** Some aspects of this design were borrowed by 4B.
+
+BTIC2x Family:
+* 2A/2B: Designs based on BTJPEG, but too complex to be worthwhile.
+* 2C: Design was simplified to a JPEG-like subset.
+** Basically similar in concept to MPEG-1.
+** Had neither the speed of 1x variants, and few real advantages over H.263 or H.264 variants.
+* 2D: Failed experiment in being faster than 2C.
+* 2E: Manages to gain speed by switching to a byte serialization and blocky Haar wavelet.
+** Fails to match 1H in terms of speed or Q/bpp.
+
+BTIC3x Family:
+* Nothing notable, few designs getting much past initial design.
+
+BTIC4x Family:
+* 4B: Initially rather promising on the speed front.
+** It is thus far the fastest partial codec I have.
+** There is a bit of design hair though.
