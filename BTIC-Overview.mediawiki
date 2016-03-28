@@ -16,7 +16,7 @@ Why BTIC1x/2x/3x/4x?
 * BTIC4x: Thus far basically BTIC1x but with 8x8 pixel blocks.
 
 Commonalities:
-* Most use a similar TLV packaging (originally developed for BTIC1C).
+* Most use a similar TLV packaging (originally developed for BTIC1C), [[BTIC-CTLV]]
 * Many use some form of entropy coding.
 * Most of the 1x family uses similar block formats and interpolation.
 ** Major areas of divergence are in terms of how the blocks are serialized.
