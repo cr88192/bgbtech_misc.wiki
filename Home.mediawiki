@@ -14,6 +14,12 @@ BTIC1x Codecs:
 *** It was originally mostly intended as a replacement for BTIC1G in the same basic use-case.
 *** However, the design seems to also work passably for screen-capture and other things.
 
+* [[BTIC4B]]
+** Similar in premise to BTIC1H, but uses 8x8 blocks.
+** This reduces per-block overhead, allowing for higher speeds.
+** General effects on Q/bpp have yet to be determined.
+
+
 Compression:
 * BTLZA / [[BTLZH]]
 ** An extended form of Deflate supporting larger windows and matches.
