@@ -10,9 +10,9 @@ BTIC?
 
 Why BTIC1x/2x/3x/4x?
 * Though all with related uses, different codecs are done within different families.
-* BTIC1x: Focuses on 4x4 blocks using Vector Quantization.
+* BTIC1x: Focuses on 4x4 blocks using Color Cell / Vector Quantization.
 * BTIC2x: Generally focuses on blocky DCT or WHT with a JPEG-like structure.
-* BTIC3x: Was generally attempts to combine VQ with DCT or WHT.
+* BTIC3x: Was generally attempts to combine CC/VQ with DCT or WHT.
 ** Most designs ended up too complex to make implementation worthwhile.
 * BTIC4x: Thus far basically BTIC1x but with 8x8 pixel blocks.
 
