@@ -5,11 +5,11 @@ This consists of a unary coded Q value followed by Rk suffix bits.
 The Rk value is updated after every symbol depending on the value of Q.
 
 * Q=0..7: Encoded as a normal AdRice value.
-** Q=0: Rk=Rk-1;
-** Q=1: Rk=Rk;
-** Q=2|3: Rk=Rk+1;
-** Q=4..7: Rk=Rk+2;
-* Q>=8: Encoded as 5+(Q-8)*3 bits. Rk=Rk+3+(Q-8);
+** Q=0: Rk'=Rk-1;
+** Q=1: Rk'=Rk;
+** Q=2|3: Rk'=Rk+1;
+** Q=4..7: Rk'=Rk+2;
+* Q>=8: Encoded as 5+(Q-8)*3 bits. Rk'=Rk+3+(Q-8);
 * Rk is kept in the range of 0 to 15.
 
 Example (Q Prefix Bits):
