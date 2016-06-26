@@ -35,6 +35,7 @@ SMTF:
 
 AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
 
+== Code Examples ==
 
 Example, Decoding a Rice value with a table:
  int LQTVQ_ReadAdRiceLL(BT4A_Context *ctx, byte *rk)
@@ -54,6 +55,7 @@ Example, Decoding a Rice value with a table:
  	return(i);
  }
 
+Peeking 8 bits from the bit window:
  int LQTVQ_Peek8Bits(BT4A_Context *ctx)
  {
  	u32 bw;
@@ -64,6 +66,7 @@ Example, Decoding a Rice value with a table:
  	return(bits);
  }
 
+Advancing the window forwards a few bits:
  void LQTVQ_SkipNBits(BT4A_Context *ctx, int len)
  {
  	int bp;
@@ -71,4 +74,33 @@ Example, Decoding a Rice value with a table:
  	ctx->cs+=bp>>3;
  	ctx->bit_win=*(u32 *)ctx->cs;
  	ctx->bit_pos=bp&7;
+ }
+
+Reading a symbol:
+ int LQTVQ_ReadSymbolSmtf(BT4A_Context *ctx,
+ 	BT4A_SmtfState *st)
+ {
+ 	int i0, i1, i2, i3;
+ 	int i;
+ 	i=LQTVQ_ReadAdRiceLL(ctx, &(st->rk));
+ 	if(!i)
+ 	{
+ 		i0=(byte)(st->rov+i);
+ 		i2=st->tab[i0];
+ 		return(i2);
+ 	}
+ 	if(i<32)
+ 	{
+ 		i0=(byte)(st->rov+i);		i1=(byte)(st->rov+i-1);
+ 		i2=st->tab[i0];		i3=st->tab[i1];
+ 		st->tab[i0]=i3;		st->tab[i1]=i2;
+ 		st->idx[i2]=i1;		st->idx[i3]=i0;
+ 		return(i2);
+ 	}
+ 	i0=(byte)(st->rov+i);	i1=(byte)(st->rov-1);
+ 	i2=st->tab[i0];		i3=st->tab[i1];
+ 	st->tab[i0]=i3;		st->tab[i1]=i2;
+ 	st->idx[i2]=i1;		st->idx[i3]=i0;
+ 	st->rov--;
+ 	return(i2);
  }
