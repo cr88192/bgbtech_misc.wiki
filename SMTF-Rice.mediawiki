@@ -35,3 +35,40 @@ SMTF:
 
 AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
 
+
+Example, Decoding a Rice value with a table:
+ int LQTVQ_ReadAdRiceLL(BT4A_Context *ctx, byte *rk)
+ {
+ 	int v, b;
+ 	int i, j, k, l;
+ 	b=LQTVQ_Peek8Bits(ctx);
+ 	j=lqtvq_decrice8[(*rk<<8)|b];
+ 	if(j)
+ 	{
+ 		i=(u16)j;
+ 		LQTVQ_SkipNBits(ctx, (j>>16)&15);
+ 		*rk=(j>>20)&15;
+ 		return(i);
+ 	}
+ 	i=LQTVQ_ReadAdRiceILL(ctx, rk);
+ 	return(i);
+ }
+
+ int LQTVQ_Peek8Bits(BT4A_Context *ctx)
+ {
+ 	u32 bw;
+ 	int bp, bits;
+ 	bp=ctx->bit_pos;
+ 	bw=ctx->bit_win;
+ 	bits=(byte)(bw>>bp);
+ 	return(bits);
+ }
+
+ void LQTVQ_SkipNBits(BT4A_Context *ctx, int len)
+ {
+ 	int bp;
+ 	bp=ctx->bit_pos+len;
+ 	ctx->cs+=bp>>3;
+ 	ctx->bit_win=*(u32 *)ctx->cs;
+ 	ctx->bit_pos=bp&7;
+ }
