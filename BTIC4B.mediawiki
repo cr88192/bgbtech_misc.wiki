@@ -1,4 +1,17 @@
-BTIC4B is meant as a reasonably high-speed codec design. Quality/bitrate is a somewhat lower priority than making it fast. Its primary use-case is real-time encoding of 4K video sequences.
+BTIC4B is meant as a reasonably high-speed codec design.
+
+
+== General ==
+
+The image will consist of an array of blocks, each of which will be nominally 8x8 pixels. The actual resolution of a block may be lower than this.
+
+Pixels within a block will be stored as bits interpreting between endpoints.
+* Single axis blocks will interpolate along the luma axis, with a constant chroma.
+** Generally, the colors will be decoded to a pair of endpoints.
+* Multi-axis blocks will interpolate both luma and chroma.
+** Effectively, the YUV vector can be seen as a bounding box.
+** Each pixel then is a point within this bounding box.
+
 
 Value Ranges:
 * LDR 8, Y values are between 0 and 255.
@@ -11,11 +24,11 @@ Value Ranges:
 *** Values will be clamped to 16-bit range inside blocks.
 
 The primary colorspace used with this codec will be GDbDr, where:
-* LDR8-Only:
+* LDR8-Only Blocks:
 ** Y=G
 ** U=((B-G)>>1)+128
 ** V=((R-G)>>1)+128
-* LDR and HDR:
+* LDR and HDR Blocks:
 ** Y=G
 ** U=B-G
 ** V=R-G
@@ -127,6 +140,8 @@ Header:
 *** 1=RCT
 *** 2=YCbCr
 *** 3=Resv
+
+Header may be located either in the image (preceding image-data or mipmap lumps), or appended onto BITMAPINFOHEADER within the relevant file-formats.
 
 
 == Bitstream Serialization ==
@@ -366,9 +381,9 @@ Block Type (Hex):
 * 1F=Y8x8x4+UV8x8x3 (640 bit, 4:4:4, Bs=768b)
 
 
-Pixel data will be laid out with the top-left corner in the high-order bits. However, the pixel data will itself be laid out in little-endian order, and words organized to appear as a larger value.
+Pixel data will be laid out with the lower-left corner in the low-order bits.
 
-If read from the LSB, the pixels will seem to be in right-to-left bottom-to-top order.
+If read from the LSB, the pixels will seem to be in left-to-right bottom-to-top order.
 
 Single axis blocks will generally interpolate only along Y, assuming U and V to be flat. Blocks with Y and UV will interpolate each axis independently.
 
