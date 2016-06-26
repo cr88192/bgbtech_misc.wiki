@@ -104,3 +104,44 @@ Reading a symbol:
  	st->rov--;
  	return(i2);
  }
+
+Read the Rice Q prefix:
+ int LQTVQ_ReadRiceQ(BT4A_Context *ctx)
+ {
+ 	int v, b;
+ 	int i, j, k, l;
+ 	b=LQTVQ_Peek8Bits(ctx);
+ 	if(b!=255)
+ 	{
+ 		v=lqtvq_decriceq8[b];
+ 		LQTVQ_SkipNBits(ctx, v+1);
+ 		return(v);
+ 	}
+ 	LQTVQ_Skip8Bits(ctx);
+ 	v=8;
+ 	b=LQTVQ_Peek8Bits(ctx);
+ 	while(b==255)
+ 		{ LQTVQ_Skip8Bits(ctx); v+=8; b=LQTVQ_Peek8Bits(ctx); }
+ 	i=lqtvq_decriceq8[b];
+ 	LQTVQ_SkipNBits(ctx, i+1);
+ 	return(v+i);
+ }
+
+Read Rice internal (if the main lookup fails):
+ int LQTVQ_ReadAdRiceILL(BT4A_Context *ctx, byte *rk)
+ {
+ 	int q, k, b, v;
+ 	int j;
+ 	k=*rk;
+ 	q=LQTVQ_ReadRiceQ(ctx);
+ 	if(q>=8)
+ 	{
+ 		v=LQTVQ_ReadNBits(ctx, 5+(q-8)*3);
+ 		*rk=k+3+(q-8);
+ 		return(v);
+ 	}
+ 	b=LQTVQ_ReadNBits(ctx, k);
+ 	v=(q<<k)|b;
+ 	*rk=lqtvq_decricenk8[(k<<4)|q];
+ 	return(v);
+ }
