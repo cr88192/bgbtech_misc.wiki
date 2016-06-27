@@ -1,6 +1,6 @@
-The bitstream will be encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
+Example for a bitstream encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
 
-Adaptive Rice with Length Limiting (AdRiceLL) will be used for commands and values.
+Adaptive Rice with Length Limiting (AdRiceLL) may be used for commands and values.
 This consists of a unary coded Q value followed by Rk suffix bits.
 The Rk value is updated after every symbol depending on the value of Q.
 
@@ -21,9 +21,17 @@ Example (Q Prefix Bits):
 * ...
 * 11111110, Q=7, Rk=Rk+2
 
+If Q is greater or equal to 8, then it will instead indicate the length of the suffix, with 5+(Q-8)*3 bits for the suffix.
+If the suffix is given as J, then the coded value is ((Q<<K)|J).
+
+
 An Rice-coded value will have a Rk-bit suffix, ex:
 * 10xx (Q=1, Rk=2, Rk'=2)
 * 0xxxx (Q=0, Rk=4, Rk'=3)
+
+And:
+* 1011, Encodes a logical 7 (Rk=2)
+* 110101, Encodes a logical 21 (Rk=3)
 
 
 SMTF:
@@ -31,6 +39,8 @@ SMTF:
 * 0: Returns the value in position 0.
 * 1-31: Swap I with I-1, returning the value which was previously in I.
 * 32-255: Rotate the table back 1 position, swapping the new 0 with the old I, returning the value previously at I.
+
+SMTF+AdRice values are encoded as their indices, with the table swapping around such that more common symbols have smaller index values. Larger indices move to the front of the table, with the symbol that falls off the end reappearing in the "hole" left by that symbol. In this way the entire alphabet remains reachable.
 
 
 AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
