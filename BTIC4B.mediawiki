@@ -211,9 +211,12 @@ Mask Value Bits:
 * 0x10=Has Dy
 * 0x20=Has Du
 * 0x40=Has Dv
-* 0x80=Reserved
+* 0x80=YUVD/YUVDyuv
 
 Initially, the mask SMTF table will have values in descending order, with the initial starting value of 0xFF (all components enabled).
+
+Bit 7 will indicate whether to use YUVD or YUVDyuv interpolation.
+If set, YUVD vectors will be decoded as YUVD, and single-axis interpolation will be Luma-only. Clearing this bit will cause YUVD endpoints to be decoded as YUVDyuv, and single-axis blocks will also interpolate chroma.
 
 
 === Commands ===
@@ -357,7 +360,7 @@ Block Type (Hex):
 * 05=8x4x1 (32 bit, Bs=256b)
 * 06=4x8x1 (32 bit, Bs=256b)
 * 07=8x8x1 (64 bit, Bs=256b)
-* R 08
+* 08=Grad4 (4 bit, Bs=256b)
 * 09=2x2x2 (8 bit, Bs=256b)
 * 0A=4x2x2 (16 bit, Bs=256b)
 * 0B=2x4x2 (16 bit, Bs=256b)
@@ -365,12 +368,14 @@ Block Type (Hex):
 * 0D=8x4x2 (64 bit, Bs=256b)
 * 0E=4x8x2 (64 bit, Bs=256b)
 * 0F=8x8x2 (128 bit, Bs=256b)
-* ..
+* 10=Y8x8x2+UV4x4x2 (192 bit, 4:2:0, LDR8, Bs=256b)
+* 11=Y2x2x2+UV2x2x1 (16 bit, H.1:1:0, Bs=256b)
+* R 12
 * 13=8x8x3 (192 bit, Bs=384b)
 * 14=8x8x4 (256 bit, Bs=384b)
-* P 15=Y4x4x2+UV2x2x2 (48 bit, H.4:1:0, Bs=384b)
-* P 16=Y4x4x2+UV4x4x2 (96 bit, H.4:2:0, Bs=384b)
-* P 17=Y8x8x2+UV2x2x2 (144 bit, 4:1:0, Bs=384b)
+* 15=Y4x4x2+UV2x2x2 (48 bit, H.4:1:0, Bs=256b)
+* 16=Y4x4x2+UV4x4x2 (96 bit, H.4:2:0, Bs=256b)
+* 17=Y8x8x2+UV2x2x2 (144 bit, 4:1:0, Bs=384b)
 * 18=Y8x8x2+UV4x4x2 (192 bit, 4:2:0, Bs=384b)
 * 19=Y8x8x3+UV8x8x2 (448 bit, 4:4:4, LDR8, Bs=512b)
 * 1A=Y8x8x2+UV4x8x2 (256 bit, 4:2:2, Bs=384b)
@@ -381,13 +386,27 @@ Block Type (Hex):
 * 1F=Y8x8x4+UV8x8x3 (640 bit, 4:4:4, Bs=768b)
 
 
-Pixel data will be laid out with the lower-left corner in the low-order bits.
+Pixel data will be laid out in raster order starting in the low-order bits.
 
-If read from the LSB, the pixels will seem to be in left-to-right bottom-to-top order.
+If read from the LSB, the pixels will seem to be in left-to-right, nominally bottom-to-top order. Note that the image may be stored with the raster ordering starting in either the lower-left or upper-left corner.
+
+In examples given here, for convinience, they will be shown starting in the upper-left, though the definitions will be equivalent (if flipped) in the bottom-to-top case.
+
 
 Single axis blocks will generally interpolate only along Y, assuming U and V to be flat. Blocks with Y and UV will interpolate each axis independently.
 
 YUV data will be packed end-to-end in blocks if less than the normal amount of bits is used. Ex: 4.10 will have the UV data start at byte 32 rather than 40.
+
+Grad4: 4-bit tag encodes gradient direction
+* Bit 3: Hard/Soft, 0=Hard, 1=Soft
+** Hard will jump directly between the colors
+** Soft will transistion smoothly
+* Bit 2: Diagonal
+* Bit 0/1: Direction (0 to 1)
+** 0=L-R / UL-LR
+** 1=U-D / UR-LL
+** 2=R-L / LR-UL
+** 3=D-U / LL-UR
 
 
 === Alpha Blocks ===
@@ -408,25 +427,25 @@ If a separate Alpha Block header is used:
  8-15 | 8-31: Alpha Bits
 
 AlphaType:
-* Tag=0: Flat (DA)
-* Tag=1: 2x2x1 (4 bits, Bs=512b, SA)
-* Tag=2: 4x4x1 (16 bits, Bs=512b, SA)
-* Tag=3: 8x8x1 (64 bits, Bs=512b, SA)
-* Tag=4: 2x2x2 (8 bits, Bs=512b, SA)
-* Tag=5: 4x4x2 (32 bits, Bs=512b, SA)
-* Tag=6: 4x4x3 (48 bits, Bs=512b, SA)
-* Tag=7: 4x8x2 (64 bits, Bs=512b, SA)
+* Tag=00: Flat (DA)
+* Tag=01: 2x2x1 (4 bits, Bs=512b, SA)
+* Tag=02: 4x4x1 (16 bits, Bs=512b, SA)
+* Tag=03: 8x8x1 (64 bits, Bs=512b, SA)
+* Tag=04: 2x2x2 (8 bits, Bs=512b, SA)
+* Tag=05: 4x4x2 (32 bits, Bs=512b, SA)
+* Tag=06: 4x4x3 (48 bits, Bs=512b, SA)
+* Tag=07: 4x8x2 (64 bits, Bs=512b, SA)
 ** Even/Odd Pixel Average
-* Tag=8: Flat (SA)
-* Tag=9: Reserved
-* Tag=10: 4x8x2 (64 bits, Bs=512b, SA)
+* Tag=08: Flat (SA)
+* Tag=09: Reserved
+* Tag=0A: 4x8x2 (64 bits, Bs=512b, SA)
 ** Alpha is encoded at 1/2 horizontal resolution.
-* Tag=11: 8x4x2 (64 bits, Bs=512b, SA)
+* Tag=0B: 8x4x2 (64 bits, Bs=512b, SA)
 ** Alpha is encoded at 1/2 vertical resolution.
-* Tag=12: 8x8x2 (128 bits, Bs=512b, DA)
-* Tag=13: 8x8x2 (128 bits, Bs=768b, SA)
-* Tag=14: 8x8x3 (192 bits, Bs=768b, SA)
-* Tag=15: 8x8x4 (256 bits, Bs=768b, DA)
+* Tag=0C: 8x8x2 (128 bits, Bs=512b, DA)
+* Tag=0D: 8x8x2 (128 bits, Bs=768b, SA)
+* Tag=0E: 8x8x3 (192 bits, Bs=768b, SA)
+* Tag=0F: 8x8x4 (256 bits, Bs=768b, DA)
 * Tag=16..31: Reserved
 
 
