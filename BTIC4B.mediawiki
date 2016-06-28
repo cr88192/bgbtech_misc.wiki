@@ -16,12 +16,14 @@ Pixels within a block will be stored as bits interpreting between endpoints.
 Value Ranges:
 * LDR 8, Y values are between 0 and 255.
 ** U and V values are in the range of +/- 255.
+** Du and Dv are also in the range of +/- 255.
 * LDR 10/12, Y values are between 0 and 1023 or 4095.
 ** U and V values are in the range of +/- 1023 or 4095.
 * HDR 16, YUV values encode 16-bit color points representing half-float values.
 ** HDR16 values may be either signed or unsigned.
 *** Values are signed, with negatives stored in ones' complement form.
 *** Values will be clamped to 16-bit range inside blocks.
+
 
 The primary colorspace used with this codec will be GDbDr, where:
 * LDR8-Only Blocks:
@@ -167,14 +169,14 @@ AdSRiceLL will be a signed variant used for signed values. These will have the s
 
 
 Rk Values:
-* RkCy: Center Y
-* RkCuv: Center U and V
-* RkDy: Diff Y
-* RkDuv: Diff U and V
-* RkCmd: Command
-* RkMask: Masks
-* RkCnt: Counts
-* RkMisc: Misc Values.
+* RkCy(AdSRice)=2: Center Y
+* RkCuv(AdSRice)=2: Center U and V
+* RkDy(AdSRice)=2: Diff Y
+* RkDuv(AdSRice)=2: Diff U and V
+* RkCmd(SmtfRice)=2: Command
+* RkMask(SmtfRice2)=2: Masks
+* RkCnt(AdRice)=2: Counts
+* RkMisc(AdSRice)=2: Misc Values.
 
 SMTF:
 * Values are encoded as a AdRiceLL encoded index(I).
@@ -203,6 +205,11 @@ Masks will be optional, and will default to being disabled.
 ** Only values normally encoded by this color vector will be encoded.
 ** Other bits in the mask will be ignored if not encoded in the vector.
 
+For the alpha channel, a subset of the vectors will be used:
+* Y: Encodes Cy
+* YD: Ecodes Cy and Dy.
+* Likewise, only the Cy and Dy quantizers will be encoded.
+* Mask state will be the same as in the normal case.
 
 Mask Value Bits:
 * 0x02=Has Cy
@@ -222,6 +229,9 @@ If set, YUVD vectors will be decoded as YUVD, and single-axis interpolation will
 === Commands ===
 
 Commands will be encoded using SMTF.
+
+For each coded bitstream, all bitstream state will be reset to default values prior to beginning decoding.
+
 
 Command Coded:
 * 0x00-0x1F: Block Command
@@ -256,7 +266,7 @@ The values are stored as a quantized differences from the preceding values.
 
 
 Alpha images will use the same basic format as the main image, however:
-* Color Vectors will be A (Flat) and AD (Other).
+* Color Vectors will be Y (Flat) and YD (Other).
 * Block types will be those for the alpha channel.
 * Alpha blocks will be directly tied to those of the main image.
 ** In the main image, skip/skip+translate will naturally copy the alpha data.
