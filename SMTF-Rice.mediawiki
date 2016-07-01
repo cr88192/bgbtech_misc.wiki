@@ -42,6 +42,11 @@ SMTF:
 
 SMTF+AdRice values are encoded as their indices, with the table swapping around such that more common symbols have smaller index values. Larger indices move to the front of the table, with the symbol that falls off the end reappearing in the "hole" left by that symbol. In this way the entire alphabet remains reachable.
 
+Another possibility is STF2:
+* Values are encoded as a AdRiceLL encoded index(I).
+* Swap I with (I*7)/8, returning the value that was at I.
+** This gives comparable results to SMTF, but avoids needing any branches, and is a little faster.
+
 
 AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
 
@@ -86,7 +91,7 @@ Advancing the window forwards a few bits:
  	ctx->bit_pos=bp&7;
  }
 
-Reading a symbol:
+Reading a symbol (SMTF):
  int LQTVQ_ReadSymbolSmtf(BT4A_Context *ctx,
  	BT4A_SmtfState *st)
  {
@@ -112,6 +117,19 @@ Reading a symbol:
  	st->tab[i0]=i3;		st->tab[i1]=i2;
  	st->idx[i2]=i1;		st->idx[i3]=i0;
  	st->rov--;
+ 	return(i2);
+ }
+
+Reading a symbol (STF2):
+ int BTIC4B_ReadSymbolSmtf(BTIC4B_Context *ctx,
+ 	BTIC4B_SmtfState *st)
+ {
+ 	int i0, i1, i2, i3;
+ 	int i;
+ 	i=BTIC4B_ReadAdRiceLL(ctx, &(st->rk));
+ 	i0=i;			i1=(i*7)>>3;
+ 	i2=st->tab[i0];		i3=st->tab[i1];
+ 	st->tab[i0]=i3;		st->tab[i1]=i2;
  	return(i2);
  }
 
