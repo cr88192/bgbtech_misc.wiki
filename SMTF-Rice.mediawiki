@@ -42,7 +42,8 @@ SMTF:
 
 SMTF+AdRice values are encoded as their indices, with the table swapping around such that more common symbols have smaller index values. Larger indices move to the front of the table, with the symbol that falls off the end reappearing in the "hole" left by that symbol. In this way the entire alphabet remains reachable.
 
-Another possibility is STF2:
+
+STF2: Another possibility is STF2:
 * Values are encoded as a AdRiceLL encoded index(I).
 * Swap I with (I*7)/8, returning the value that was at I.
 ** This gives comparable results to SMTF, but avoids needing any branches, and is a little faster.
