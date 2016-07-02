@@ -177,6 +177,12 @@ Read the Rice Q prefix:
  	return(v+i);
  }
 
+lqtvq_decriceq8:
+* Table giving how number of 1 bits are in the Q prefix.
+* This table is constant or built during initialization.
+** 255 is special because this means the Q prefix is longer than a single byte.
+
+
 Read Rice internal (if the main lookup fails):
  int LQTVQ_ReadAdRiceILL(BT4A_Context *ctx, byte *rk)
  {
