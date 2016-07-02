@@ -82,6 +82,16 @@ Example, Decoding a Rice value with a table:
  	return(i);
  }
 
+lqtvq_decrice8
+* Index: Low 8=8 bits from bit-window. High 4=Rk.
+* Contents: 0..15=value, 16..19=length, 20..23=new Rk.
+* Table is constant or built during initialization.
+* 8 bits is because table needs to be small to hopefully fit in cache.
+** This table generally needs 16kB. Not ideal, but workable.
+** Actually, table could probably be reduced to 8kB
+** 0..7=value, 8..11=length, 12..15=new Rk.
+
+
 Peeking 8 bits from the bit window:
  int LQTVQ_Peek8Bits(BT4A_Context *ctx)
  {
