@@ -1,3 +1,5 @@
+=== AdRice ===
+
 Example for a bitstream encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
 
 Adaptive Rice with Length Limiting (AdRiceLL) may be used for commands and values.
@@ -30,9 +32,13 @@ An Rice-coded value will have a Rk-bit suffix, ex:
 * 0xxxx (Q=0, Rk=4, Rk'=3)
 
 And:
-* 1011, Encodes a logical 7 (Rk=2)
-* 110101, Encodes a logical 21 (Rk=3)
+* 1011, Encodes a logical 7 (Rk=2, Rk'=2)
+* 110101, Encodes a logical 21 (Rk=3, Rk'=4)
 
+AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
+
+
+=== SMTF ===
 
 SMTF:
 * Values are encoded as a AdRiceLL encoded index(I).
@@ -42,14 +48,19 @@ SMTF:
 
 SMTF+AdRice values are encoded as their indices, with the table swapping around such that more common symbols have smaller index values. Larger indices move to the front of the table, with the symbol that falls off the end reappearing in the "hole" left by that symbol. In this way the entire alphabet remains reachable.
 
+This basic scheme (just using normal AdRice) is used for entropy coding commands in BTIC1H.
+
+
+=== STF2 ===
 
 STF2: Another possibility is STF2:
 * Values are encoded as a AdRiceLL encoded index(I).
 * Swap I with (I*7)/8, returning the value that was at I.
 ** This gives comparable results to SMTF, but avoids needing any branches, and is a little faster.
+** In some tests gives a closer-to-optimal ordering vs SMTF.
 
+This scheme is currently used in BTIC4B.
 
-AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
 
 == Code Examples ==
 
