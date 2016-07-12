@@ -1,4 +1,4 @@
-=== AdRice ===
+=== AdRice / AdRiceLL ===
 
 Example for a bitstream encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
 
@@ -11,7 +11,8 @@ The Rk value is updated after every symbol depending on the value of Q.
 ** Q=1: Rk'=Rk;
 ** Q=2|3: Rk'=Rk+1;
 ** Q=4..7: Rk'=Rk+2;
-* Q>=8: Encoded as 5+(Q-8)*3 bits. Rk'=Rk+3+(Q-8);
+* AdRiceLL:
+** Q>=8: Encoded as 5+(Q-8)*3 bits. Rk'=Rk+3+(Q-8);
 * Rk is kept in the range of 0 to 15.
 
 Example (Q Prefix Bits):
@@ -36,6 +37,34 @@ And:
 * 110101, Encodes a logical 21 (Rk=3, Rk'=4)
 
 AdSRiceLL will be a signed variant used for signed values. These will have the sign folded into the LSB (0, -1, 1, -2, 2, -3, 3, ...).
+
+
+=== AdRiceLL16 ===
+
+AdRiceLL variant constrained to a maximum coded symbol length of 16 bits.
+* Rk constrained to range of 0..7
+* Q constrained to 0..6
+** Q=0: Rk'=Rk-1;
+** Q=1: Rk'=Rk;
+** Q=2|3: Rk'=Rk+1;
+** Q=4|5: Rk'=Rk+2;
+** Q=6: Symbol is encoded as a 9 bit suffix, Rk'=Rk+3
+* Symbol range is 0..511
+
+A Q=6 symbol will look like:
+* 1111-110x xxxx-xxxx
+
+Longest Non-Lut Symbols:
+* Rk=7: 1110-xxxx xxx (11 bits, 384..511)
+* Rk=6: 1111-10xx xxxx (12 bits, 256..319)
+
+Potential advantage is allowing a single big lookup table (no general-case fallbacks).
+* However, such a massive LUT would require 1MB (w/ 16 bit entries)
+** kkkl-lllv vvvv-vvvv
+** Potentially pretty bad for cache if done this way.
+* Could use a LUT only for non-escape symbols (Longest=12 bit):
+** Reduces LUT size to 64kB
+** Still requires an if-branch fallback case (if cheaper).
 
 
 === SMTF ===
