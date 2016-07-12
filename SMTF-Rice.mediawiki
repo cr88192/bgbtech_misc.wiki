@@ -1,3 +1,5 @@
+== Rice Variants ==
+
 === AdRice / AdRiceLL ===
 
 Example for a bitstream encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
@@ -65,6 +67,26 @@ Potential advantage is allowing a single big lookup table (no general-case fallb
 * Could use a LUT only for non-escape symbols (Longest=12 bit):
 ** Reduces LUT size to 64kB
 ** Still requires an if-branch fallback case (if cheaper).
+
+
+Possibility 2:
+* Rk constrained to range of 0..7 (or 0..8)
+* Q constrained to 0..4
+** Q=0: Rk'=Rk-1;
+** Q=1: Rk'=Rk;
+** Q=2|3: Rk'=Rk+1;
+** Q=4: Symbol is encoded as a 9 bit suffix, Rk'=Rk+3
+* Symbol range is 0..511
+
+This limits the longest case to 14 bits:
+* 256kB for full LUT.
+
+
+== MTF Variants ==
+
+MTF Variants can help dealing with a more arbitrary mix of symbols:
+* Traditional MTF tends to be rather slow, so isn't used here.
+* There is a fast rotate-and-swap-once MTF variant, but effectiveness is limited.
 
 
 === SMTF ===
