@@ -89,6 +89,9 @@ This limits the longest case to 14 bits:
 * 256kB for full LUT.
 * Longest Non-Escape is 11 bits.
 
+
+==== AdRiceLL16B ====
+
 Possibility 3 (AdRiceLL16B):
 * Rk constrained to range of 0..7 (or 0..8)
 * Q constrained to 0..6
