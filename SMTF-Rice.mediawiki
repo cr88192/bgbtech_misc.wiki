@@ -1,5 +1,12 @@
 == Rice Variants ==
 
+Different variations of Rice coding are possible:
+* Adaptive vs non-Adaptive
+* Schemes to limit the maximum code length
+* ...
+* AdRice may also be combined with an MTF variant to make a cheaper approximation of an adaptive-Huffman coding.
+
+
 === AdRice / AdRiceLL ===
 
 Example for a bitstream encoded in LSB-first order, with values encoded with the LSB first in the bitstream.
@@ -56,7 +63,7 @@ AdRiceLL variant constrained to a maximum coded symbol length of 16 bits.
 A Q=6 symbol will look like:
 * 1111-110x xxxx-xxxx
 
-Longest Non-Lut Symbols:
+Longest Non-Escape Symbols:
 * Rk=7: 1110-xxxx xxx (11 bits, 384..511)
 * Rk=6: 1111-10xx xxxx (12 bits, 256..319)
 
@@ -69,7 +76,7 @@ Potential advantage is allowing a single big lookup table (no general-case fallb
 ** Still requires an if-branch fallback case (if cheaper).
 
 
-Possibility 2:
+Possibility 2 (AdRiceLL14):
 * Rk constrained to range of 0..7 (or 0..8)
 * Q constrained to 0..4
 ** Q=0: Rk'=Rk-1;
@@ -80,6 +87,20 @@ Possibility 2:
 
 This limits the longest case to 14 bits:
 * 256kB for full LUT.
+* Longest Non-Escape is 11 bits.
+
+Possibility 3 (AdRiceLL16B):
+* Rk constrained to range of 0..7 (or 0..8)
+* Q constrained to 0..6
+** Q=0: Rk'=Rk-1;
+** Q=1: Rk'=Rk;
+** Q=2|3: Rk'=Rk+1;
+** Q=4: Symbol is encoded as a 7 bit suffix, Rk'=Rk+2 (12 bits)
+** Q=5: Symbol is encoded as a 8 bit suffix, Rk'=Rk+2 (14 bits)
+** Q=6: Symbol is encoded as a 9 bit suffix, Rk'=Rk+3 (16 bits)
+* Symbol range is 0..511
+
+This design could make more effective use of a 12-bit LUT.
 
 
 == MTF Variants ==
