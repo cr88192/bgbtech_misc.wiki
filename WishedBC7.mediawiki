@@ -1,0 +1,17 @@
+Wished for block in BC7:
+* 4:2:0 Chroma block
+** Uses GDbDr
+** Uses separate interpolation.
+*** Mode: 0000-0000-0100-001
+*** 8 bits Y0
+*** 8 bits Y1
+*** 7 bits U0
+*** 7 bits U1
+*** 7 bits V0
+*** 7 bits V1
+*** 47 bits Y (4x4x3)
+*** 11 bits U (2x2x3)
+*** 11 bits V (2x2x3)
+
+YUV to RGB: G=Y, B=G+(U-128), R=G+(V-128)
+Alternative (technically better): Use RCT or YCbCr.
