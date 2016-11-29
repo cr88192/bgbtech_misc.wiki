@@ -1,3 +1,8 @@
+Rationale:
+* The normal (single-axis) blocks can't always give good results.
+* Partition blocks are hit and miss and expensive to encode.
+* 4:2:0 sub-sampled chroma is widely used, ex, in JPEG, and delivers overall acceptable results.
+
 Wished for blocks in BC7:
 * 4:2:0 Chroma block
 ** Uses GDbDr
