@@ -3,6 +3,7 @@ Wished for blocks in BC7:
 ** Uses GDbDr
 ** Uses separate interpolation for Y/U/V channels.
 * Mode: 0000-0000 0100-001 (Simple 4:2:0 Chroma)
+* Mode: 0000-0000 0100-1AA (Simple 4:2:0 Chroma, Punch-through Alpha)
 ** 8 bits Y0
 ** 8 bits Y1
 ** 7 bits U0
@@ -12,6 +13,7 @@ Wished for blocks in BC7:
 ** 47 bits Y (4x4x3)
 ** 11 bits U (2x2x3)
 ** 11 bits V (2x2x3)
+** AA: Punch Through Y Value, 00=1, 01=3, 10=4, 11=6
 * Mode: 0000-0000 0100-0001 (Each 2x2 sub-block is a vector in color-space keyed to Y)
 ** Resv 5 bits
 ** 8 bits Y0
