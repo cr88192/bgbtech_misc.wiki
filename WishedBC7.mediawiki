@@ -1,7 +1,7 @@
 Wished for blocks in BC7:
 * 4:2:0 Chroma block
 ** Uses GDbDr
-** Uses separate interpolation.
+** Uses separate interpolation for Y/U/V channels.
 * Mode: 0000-0000 0100-001
 ** 8 bits Y0
 ** 8 bits Y1
@@ -28,4 +28,4 @@ Wished for blocks in BC7:
 
 YUV to RGB: G=Y, B=G+(U-128), R=G+(V-128)
 
-Alternative (technically better): Use RCT or YCbCr, but more expensive to decode.
+Alternative (technically better): Use RCT or YCbCr, but more expensive to decode than GDbDr.
