@@ -19,6 +19,9 @@ Wished for blocks in BC7:
 ** 11 bits U (2x2x3)
 ** 11 bits V (2x2x3)
 ** AA: Punch Through Y Value, 00=1, 01=3, 10=4, 11=6
+*** Possible: Punch-through U (otherwise, reserved)
+**** Uses V as a 3-bit alpha value, with: U=(U0+U1)/2, V=(V0+V1)/2
+*** Punch through V is reserved.
 * Mode: 0000-0000 0100-0001 (Each 2x2 sub-block is a vector in color-space keyed to Y)
 ** Resv 5 bits
 ** 8 bits Y0
