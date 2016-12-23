@@ -6,6 +6,7 @@ Basic Idea:
 ** R: Raw Bytes
 ** S: Special
 ** These tables will be 8-bit.
+* Bitstream will be LSB-First.
 
 Run Tag (Byte):
 * RRRL-LLLL
@@ -95,7 +96,9 @@ Will use a Deflate-like representation:
 * Hm(4): Table Mask, Indicates which tables are being updated.
 ** 1=R, 2=L, 4=D, 8=S
 * Hc(5): Number of lengths-1
-* Hcl(Hc*3): Lengths for Huffman Table
+** If 0, use STF2-AdRice for Huffman Tables.
+** Initial symbols table will be in ranking-order.
+* Hcl(Hc*3): Lengths for Huffman Table (If Hc!=0)
 ** Encoded in the following order:
 *** 16, 17, 18, 19, 0, 8,7, 9,6, 10,5, 11,4, 12,3, 13,2, 14,1, 15, 20, 21, 22, 23, ...
 * if(hm&1)
@@ -113,3 +116,10 @@ This is followed by the tables' symbol lengths, which are encoded as such:
 * 17: Zc(3), Code length of 0 for 3 to 10 times.
 * 18: Zc(7), Code length of 0 for 11 to 138 times.
 * 19: Uc(1), Increment/Decrement prior length, 1=+1, 0=-1.
+
+
+AdRice Tables:
+* Initial Rk=3, Rk range=0..7
+** If Q=8, use 5 bit suffix
+* STF2: I1=(I*7)/8
+** Symbols are swapped towards front.
