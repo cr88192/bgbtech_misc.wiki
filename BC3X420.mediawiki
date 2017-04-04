@@ -1,0 +1,37 @@
+AlphaSubBlock:
+* AlphaA:BYTE
+* AlphaB:BYTE
+* AlPixels:WORD48
+
+ColorSubBlock:
+* ColorA:WORD
+* ColorB:WORD
+* ClrPixels:DWORD
+
+UVSubBlock:
+* UA:BYTE
+* VA:BYTE
+* UB:BYTE
+* VB:BYTE
+* AT:BYTE
+* UvPixels:WORD24
+
+AT:
+* Low 2 bits=00: Interpreted as 6-bit Alpha
+* Low 2 bits=01: Interpreted as 2-bit endpoint selection and 4 alpha bits.
+** Endpoints: 00=0,255; 01=0,64; 10=192,255; 11=64,192
+* Low 2 bits=10: Reserved
+* Low 2 bits=11: Reserved
+
+UvPixels:
+* 2x2 pixels at 3 bits/pixel U channel (12 bits)
+* 2x2 pixels at 3 bits/pixel V channel (12 bits)
+
+
+NormalBlock (ColorA>ColorB):
+* ChanA:AlphaSubBlock
+* ChanRGB:ColorSubBlock
+
+YuvBlock (VA<VB):
+* ChanY:AlphaSubBlock
+* ChanUV:UVSubBlock
