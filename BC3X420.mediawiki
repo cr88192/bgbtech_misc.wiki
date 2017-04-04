@@ -41,6 +41,7 @@ YuvBlock (VA &lt; VB):
 
 In the case of YUV blocks, the YUV endpoints would be converted to RGBA when the block is decoded.
 
+
 Probable Colorspace:
 * Forward:
 ** Y=(R+2*G+B)/4
