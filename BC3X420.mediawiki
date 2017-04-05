@@ -39,7 +39,7 @@ NormalBlock (ColorA &gt; ColorB):
 * ChanA:AlphaSubBlock
 * ChanRGB:ColorSubBlock
 
-YuvBlock (VA &lt; VB) && (UA &lt;= UB):
+YuvBlock (VA &lt; VB) && (UA &lt; UB):
 * ChanY:AlphaSubBlock
 * ChanUV:UVSubBlock
 
