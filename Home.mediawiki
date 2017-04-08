@@ -2,7 +2,7 @@ Welcome to the bgbtech_misc wiki!
 
 Mostly still familiarizing myself with all this.
 
-BTIC1x Codecs:
+BTIC1x Family Codecs:
 * [[BTIC1G]]
 ** Older/Simpler byte-oriented low-complexity incremental codec.
 ** Main use case is streaming video from robots.
@@ -19,8 +19,15 @@ BTIC1x Codecs:
 ** This reduces per-block overhead, allowing for higher speeds.
 ** General effects on Q/bpp have yet to be determined.
 
+BTAC Audio Codecs
+* [[BTAC1C]]
+** Modified MS-IMA-ADPCM
+** Generally fairly effective.
 
-Compression:
+* [[BTAC2B]]
+** Possible fancier design.
+
+Data Compression:
 * BTLZA / [[BTLZH]]
 ** An extended form of Deflate supporting larger windows and matches.
 ** It is a backwards-compatible binary superset of Deflate.
