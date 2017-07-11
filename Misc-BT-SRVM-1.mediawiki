@@ -1,4 +1,4 @@
-Simplistic Register VM
+Simplistic Register VM (Bytecode/Wordcode)
 * Registers: 16x 64-bit (Shared GPR/FPR)
 ** With control registers.
 ** C0: LR (Program Link Register)
@@ -15,7 +15,9 @@ Simplistic Register VM
 *** Will also serve as a 64-bit integer type.
 *** Only half the pointer would be used as such on 32-bit targets.
 ** Vector (Register Pair, 128-bit)
-*** Vec2d, Vec4f, or Vec3xf
+*** Vec2d: Double Pair (X, Y)
+*** Vec4f: Pair of float pairs (XY, ZW)
+*** Vec3xf: (XY, Zf)
 * Intended to run C.
 ** Lower complexity alternative to FRVM.
 ** Hopefully better suited for use as a VM bytecode than SH.
@@ -93,13 +95,14 @@ Opcodes, 16/32 2-register forms.
 * 285n  CMPPLP Rn //Ptr, Rn>0
 * 286n  JMP Rn //Jump to address given in register.
 * 287n  JSR Rn //Call to address given in register.
-
-* 288n  EXTSB Rn
-* 289n  EXTUB Rn
-* 28An  EXTSW Rn
-* 28Bn  EXTUW Rn
-* 28Cn  EXTSI Rn  //Signed int to pointer
-* 28Dn  EXTUI Rn  //Unsigned int to pointer
+* 288n  BRAF Rn //Jump to address given as PC+2+Rn.
+* 289n  JSRF Rn //Call to address given in PC+2+Rn.
+* 28An  EXTSI Rn  //Signed int to pointer
+* 28Bn  EXTUI Rn  //Unsigned int to pointer
+* 28Cn  EXTSB Rn
+* 28Dn  EXTUB Rn
+* 28En  EXTSW Rn
+* 28Fn  EXTUW Rn
 
 * 2Cnm DIFFPB Rn, Rm
 * 2Dnm DIFFPW Rn, Rm
@@ -146,6 +149,23 @@ Opcodes, 16/32 2-register forms.
 ** Load from stack variable
 * 9ndd STSP Rn, disp8
 ** Store to stack variable
+
+* C0nm  ADD4F
+* C1nm  SUB4F
+* C2nm  MUL4F
+* C3nm  DIV4F
+* C4nm  ADD3XF
+* C5nm  SUB3XF
+* C6nm  MUL3XF
+* C7nm  DIV3XF
+* C8nm  DOT4F
+* C9nm  DOT3XF
+* CAnm  CROSS4F
+* CBnm  CROSS3XF
+* CCnm  GET2FX  (Get X from a 2-float pair)
+* CDnm  GET2FY  (Get Y from a 2-float pair)
+* CEnm  SET2FX  (Set X in a 2-float pair)
+* CFnm  SET2FY  (Set Y in a 2-float pair)
 
 * Exxx-xxxx: 32 bit
 * Fxxx-xxxx: 32 bit
