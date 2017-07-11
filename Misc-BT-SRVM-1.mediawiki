@@ -91,6 +91,8 @@ Opcodes, 16/32 2-register forms.
 * 284n CMPPZP Rn //Ptr, Rn>=0
 * 285n CMPPLP Rn //Ptr, Rn>0
 
+* JMP Rn //Jump to address given in register.
+* JSR Rn //Call to address given in register.
 
 * 4nxx  LDC8I Rn, imm8s
 ** Load int as 8-bit sign-extended value.
