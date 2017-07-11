@@ -8,7 +8,8 @@ Simplistic Register VM
 ** C4: SR (Status Register)
 * Base Types:
 ** Int (Integer, 32-bit)
-** Float (Stored as a double)
+** Float
+*** In registers, represented as a double.
 ** Pointer (Machine-dependent, nominally 64-bit)
 *** Size will be fixed at 64-bits when program is compiled.
 *** Will also serve as a 64-bit integer type.
@@ -42,12 +43,12 @@ Opcodes, 16/32 2-register forms.
 
 * 10nm  MOVLDB Rn, (Rm)
 * 11nm  MOVLDW Rn, (Rm)
-* 12nm  MOVLDL Rn, (Rm)
+* 12nm  MOVLDI Rn, (Rm)
 * 13nm  MOVLDP Rn, (Rm)
 ** Load Byte/Word/Int/Pointer
 * 14nm  MOVSTB (Rn), Rm
 * 15nm  MOVSTW (Rn), Rm
-* 16nm  MOVSTL (Rn), Rm
+* 16nm  MOVSTI (Rn), Rm
 * 17nm  MOVSTP (Rn), Rm
 ** Store Byte/Word/Int/Pointer
 * 18nm  MOVLDF Rn, (Rm)
@@ -72,27 +73,39 @@ Opcodes, 16/32 2-register forms.
 * 1F8n  PUSHCP Cn
 * 1F9n  POPCP Cn
 
-* 20dd PUSHN disp
+* 20dd  PUSHN disp
 ** Push space for NN stack words.
-* 21dd POPN disp
+* 21dd  POPN disp
 ** Pop space for NN stack words.
-* 22nm CMPEQI Rn, Rm
-* 23nm CMPGTI Rn, Rm
-* 24nm CMPGEI Rn, Rm
-* 25nm CMPEQF Rn, Rm
-* 26nm CMPGTF Rn, Rm
-* 27nm CMPGEF Rn, Rm
+* 22nm  CMPEQI Rn, Rm
+* 23nm  CMPGTI Rn, Rm
+* 24nm  CMPGEI Rn, Rm
+* 25nm  CMPEQF Rn, Rm
+* 26nm  CMPGTF Rn, Rm
+* 27nm  CMPGEF Rn, Rm
 ** Compare values, update SR.T
 
-* 280n CMPPZI Rn //Int, Rn>=0
-* 281n CMPPLI Rn //Int, Rn>0
-* 282n CMPPZF Rn //Float, Rn>=0
-* 283n CMPPLF Rn //Float, Rn>0
-* 284n CMPPZP Rn //Ptr, Rn>=0
-* 285n CMPPLP Rn //Ptr, Rn>0
+* 280n  CMPPZI Rn //Int, Rn>=0
+* 281n  CMPPLI Rn //Int, Rn>0
+* 282n  CMPPZF Rn //Float, Rn>=0
+* 283n  CMPPLF Rn //Float, Rn>0
+* 284n  CMPPZP Rn //Ptr, Rn>=0
+* 285n  CMPPLP Rn //Ptr, Rn>0
+* 286n  JMP Rn //Jump to address given in register.
+* 287n  JSR Rn //Call to address given in register.
 
-* JMP Rn //Jump to address given in register.
-* JSR Rn //Call to address given in register.
+* 288n  EXTSB Rn
+* 289n  EXTUB Rn
+* 28An  EXTSW Rn
+* 28Bn  EXTUW Rn
+* 28Cn  EXTSI Rn  //Signed int to pointer
+* 28Dn  EXTUI Rn  //Unsigned int to pointer
+
+* 2Cnm DIFFPB Rn, Rm
+* 2Dnm DIFFPW Rn, Rm
+* 2Enm DIFFPD Rn, Rm
+* 2Fnm DIFFPQ Rn, Rm
+** Diff Pointer (Ptr-Ptr)=>Int
 
 * 4nxx  LDC8I Rn, imm8s
 ** Load int as 8-bit sign-extended value.
@@ -100,12 +113,12 @@ Opcodes, 16/32 2-register forms.
 ** Load constant integer from constant-table (32-bit).
 
 * 6edd  BRr disp10
-** 60dd..63dd: LDCT disp10
+** 60dd..63dd  LDCT disp10
 *** Load Constant Table Register (PC+(disp+1)*8, aligned to 64 bits).
-** 64dd..67dd: BRA disp10s
+** 64dd..67dd  BRA disp10s
 *** Branch (disp*2)
-** 68dd..6Bdd: BRT disp10s
-** 6Cdd..6Fdd: BRF disp10s
+** 68dd..6Bdd  BRT disp10s
+** 6Cdd..6Fdd  BRF disp10s
 *** Branch If true/false (disp*2)
 
 * 70ni  ADDIC Rn, imm4
@@ -119,11 +132,13 @@ Opcodes, 16/32 2-register forms.
 
 * 78ni  LEAB Rn, Rm
 * 79ni  LEAW Rn, Rm
-* 7Ani  LEAL Rn, Rm
+* 7Ani  LEAD Rn, Rm
 * 7Bni  LEAQ Rn, Rm
+** LEA, Rm interpreted as Int (Ptr+Int*Sc => Ptr).
+
 * 7Cni  LEABC Rn, imm4s
 * 7Dni  LEAWC Rn, imm4s
-* 7Eni  LEALC Rn, imm4s
+* 7Eni  LEADC Rn, imm4s
 * 7Fni  LEAQC Rn, imm4s
 ** Adjust pointer by scaled index/offset.
 
@@ -131,3 +146,6 @@ Opcodes, 16/32 2-register forms.
 ** Load from stack variable
 * 9ndd STSP Rn, disp8
 ** Store to stack variable
+
+* Exxx-xxxx: 32 bit
+* Fxxx-xxxx: 32 bit
