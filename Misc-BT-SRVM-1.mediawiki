@@ -8,9 +8,13 @@ Simplistic Register VM
 * Base Types:
 ** Int (Integer, 32-bit)
 ** Float (Stored as a double)
-** Pointer (Machine-dependent)
+** Pointer (Machine-dependent, nominally 64-bit)
+*** Size will be fixed at 64-bits when program is compiled.
+*** Will also serve as a 64-bit integer type.
 ** Vector (Register Pair, 128-bit)
 * Intended to run C.
+** Lower complexity alternative to FRVM.
+** Hopefully better suited for use as a VM bytecode than SH.
 
 Opcodes, 16/32 2-register forms.
 * 00nm  ADDI Rn, Rm
@@ -27,19 +31,64 @@ Opcodes, 16/32 2-register forms.
 * 0Bnm  DIVF Rn, Rm
 * 0Cnm  CVTI2F Rn, Rm
 * 0Dnm  CVTF2I Rn, Rm
-* 0Exx  LDCR CRn, Rm
+* 0Exx  LDCR Cn, Rm
 ** Load register into control register.
-* 0Fxx  STCR Rn, CRm
+* 0Fxx  STCR Rn, Cm
 ** Store control register into register.
-* 1nxx  LDC8I Rn, imm8s
-* 2nxx  LDCT Rn, idx8
-** Load constant from constant-table.
 
-* 30ni  ADDIC Rn, imm4
-* 31ni  SUBIC Rn, imm4
-* 32ni  MULIC Rn, imm4s
+* 10nm  MOVLDB Rn, (Rm)
+* 11nm  MOVLDW Rn, (Rm)
+* 12nm  MOVLDL Rn, (Rm)
+* 13nm  MOVLDP Rn, (Rm)
+* 14nm  MOVSTB (Rn), Rm
+* 15nm  MOVSTW (Rn), Rm
+* 16nm  MOVSTL (Rn), Rm
+* 17nm  MOVSTP (Rn), Rm
+* 18nm  MOVLDF Rn, (Rm)
+** Load Float
+* 19nm  MOVLDD Rn, (Rm)
+** Load Double
+* 1Anm  MOVSTF (Rn), Rm
+** Store Float
+* 1Bnm  MOVSTD (Rn), Rm
+** Store Double
+* 1Cnm  MOVI Rn, Rm
+* 1Dnm  MOVF Rn, Rm
+* 1Enm  MOVP Rn, Rm
+* 1F0n  PUSHI Rn
+* 1F1n  PUSHF Rn
+* 1F2n  PUSHP Rn
+* 1F3n  PUSHV Rn
+* 1F4n  POPI Rn
+* 1F5n  POPF Rn
+* 1F6n  POPP Rn
+* 1F7n  POPV Rn
+* 1F8n  PUSHCP Cn
+* 1F9n  POPCP Cn
 
-* 34ni  SHLIC1 Rn, imm4 (0..15)
-* 35ni  SHLIC1 Rn, imm4 (16..31)
-* 34ni  SARIC2 Rn, imm4 (0..15)
-* 37ni  SARIC2 Rn, imm4 (16..31)
+* 4nxx  LDC8I Rn, imm8s
+** Load int as 8-bit sign-extended value.
+* 5nxx  LDCTI Rn, idx8
+** Load constant integer from constant-table (32-bit).
+
+* 6edd  BRr disp10
+** 60dd..63dd: BRA label
+** 68dd..6Bdd: BRT label
+** 6Cdd..6Fdd: BRF label
+
+* 70ni  ADDIC Rn, imm4
+* 71ni  SUBIC Rn, imm4
+* 72ni  MULIC Rn, imm4s
+* 73nm  SHRI Rn, Rm
+* 74ni  SHLIC1 Rn, imm4 (0..15)
+* 75ni  SHLIC1 Rn, imm4 (16..31)
+* 74ni  SARIC2 Rn, imm4 (0..15)
+* 77ni  SARIC2 Rn, imm4 (16..31)
+* 78ni  LEAB Rn, Rm
+* 79ni  LEAW Rn, Rm
+* 7Ani  LEAL Rn, Rm
+* 7Bni  LEAQ Rn, Rm
+* 7Cni  LEABC Rn, imm4
+* 7Dni  LEAWC Rn, imm4
+* 7Eni  LEALC Rn, imm4
+* 7Fni  LEAQC Rn, imm4
