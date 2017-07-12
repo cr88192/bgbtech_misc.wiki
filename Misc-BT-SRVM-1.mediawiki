@@ -166,6 +166,39 @@ Opcodes, 16/32 2-register forms.
 * CDnm  GET2FY  (Get Y from a 2-float pair)
 * CEnm  SET2FX  (Set X in a 2-float pair)
 * CFnm  SET2FY  (Set Y in a 2-float pair)
+* D0nm  GET3XFX  (Get X from a 3-xfloat vector)
+* D1nm  GET3XFY  (Get Y from a 3-xfloat vector)
+* D2nm  GET3XFZ  (Get Z from a 3-xfloat vector)
+* D3nm  SET3XFX  (Set X in a 3-xfloat vector)
+* D4nm  SET3XFY  (Set Y in a 3-xfloat vector)
+* D5nm  SET3XFZ  (Set Z in a 3-xfloat vector)
 
 * Exxx-xxxx: 32 bit
 * Fxxx-xxxx: 32 bit
+
+32-bit Forms.
+* E000-dstt  ADDIL Rd, Rs, (SP,tt)
+* E001-dstt  SUBIL Rd, Rs, (SP,tt)
+* E002-dstt  MULIL Rd, Rs, (SP,tt)
+* E003-dstt  ANDIL Rd, Rs, (SP,tt)
+* E004-dstt  ORIL Rd, Rs, (SP,tt)
+* E005-dstt  XORIL Rd, Rs, (SP,tt)
+* E006-dstt  SHLIL Rd, Rs, (SP,tt)
+* E007-dstt  SARIL Rd, Rs, (SP,tt)
+** Rd=Rs+(SP,tt)
+* E008-dsii  ADDIC Rd, Rs, imm8s
+* E009-dsii  MULIC Rd, Rs, imm8s
+* E00A-dsii  ANDIC Rd, Rs, imm8
+* E00B-dsii  ORIC Rd, Rs, imm8
+* E00C-dsii  XORIC Rd, Rs, imm8
+* E00D-dsii  SHLRIC Rd, Rs, imm8
+** Rd=Rs+(SP,tt)
+
+Calling Convention:
+* Arguments are passed on the stack.
+** On function entry, SP+0 is first argument, SP+1 is second argument, ...
+** Caller manages stack frame.
+** R0/R1 are used for return values.
+** R2 is used to pass a struct return address.
+
+Stack advances downwards with stack-references relative to the current stack bottom.
