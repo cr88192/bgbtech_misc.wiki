@@ -1,29 +1,38 @@
 Simplistic Register VM (Bytecode/Wordcode)
-* Registers: 16x 64-bit
-** R0..R15: Int/Ptr Regs
-** F0..F15: Float/Vec
-** C0..C15: Control Regs
-*** C0: LR (Program Link Register)
-*** C1: SP (Stack Pointer)
-*** C2: PC (Program Counter)
-*** C3: CT (Constant Table)
-*** C4: SR (Status Register)
-* Base Types:
-** Int (Integer, 32-bit)
-** Float
-*** In registers, represented as a double.
-** Pointer (Machine-dependent, nominally 64-bit)
-*** Size will be fixed at 64-bits when program is compiled.
-*** Will also serve as a 64-bit integer type.
-*** Only half the pointer would be used as such on 32-bit targets.
-** Vector (Register Pair, 128-bit)
-*** Vec2d: Double Pair (X, Y)
-*** Vec4f: Pair of float pairs (XY, ZW)
-*** Vec3xf: (XY, Zf)
+
+Idea:
 * Intended to run C.
 ** Lower complexity alternative to FRVM.
 ** Hopefully better suited for use as a VM bytecode than SH.
 ** Intended more for a moderately simplistic VM rather than performance.
+
+Registers: 16x 64-bit
+* R0..R15: Int/Ptr Regs
+* F0..F15: Float/Vec
+* C0..C15: Control Regs
+** C0: LR (Program Link Register)
+** C1: SP (Stack Pointer)
+** C2: PC (Program Counter)
+** C3: CT (Constant Table)
+** C4: SR (Status Register)
+
+Base Types:
+* Int (Integer, 32-bit)
+** Uses low 32-bits of 64-bit register.
+* Float
+** In registers, represented as a double.
+* Pointer (Machine-dependent, nominally 64-bit)
+** Size will be fixed at 64-bits when program is compiled.
+** Will also serve as a 64-bit integer type.
+** Only half the pointer would be used as such on 32-bit targets.
+* Vector (Register Pair, 128-bit)
+** Vec2d: Double Pair (X, Y)
+** Vec4f: Pair of float pairs (XY, ZW)
+** Vec3xf: (XY, Zf)
+
+Subtypes:
+* Long: Subtype of Pointer.
+
 
 Opcodes, 16/32 2-register forms.
 * 00nm  ADDI Rn, Rm
@@ -67,20 +76,20 @@ Opcodes, 16/32 2-register forms.
 * 1Dnm  MOVF Rn, Rm
 * 1Enm  MOVP Rn, Rm
 * 1F0n  PUSHI Rn
-* 1F1n  PUSHF Rn
+* 1F1n  PUSHF Fn
 * 1F2n  PUSHP Rn
-* 1F3n  PUSHV Rn
+* 1F3n  PUSHV Fn  //Push Fn pair
 * 1F4n  POPI Rn
-* 1F5n  POPF Rn
+* 1F5n  POPF Fn
 * 1F6n  POPP Rn
-* 1F7n  POPV Rn
-* 1F8n  PUSHCP Cn
-* 1F9n  POPCP Cn
+* 1F7n  POPV Fn  //Pop Fn pair
+* 1F8n  PUSHC Cn
+* 1F9n  POPC Cn
 
 * 20dd  PUSHN disp
-** Push space for NN stack words.
+** Push space for DD stack words.
 * 21dd  POPN disp
-** Pop space for NN stack words.
+** Pop space for DD stack words.
 * 22nm  CMPEQI Rn, Rm
 * 23nm  CMPGTI Rn, Rm
 * 24nm  CMPGEI Rn, Rm
@@ -110,12 +119,13 @@ Opcodes, 16/32 2-register forms.
 * 2Dnm DIFFPW Rn, Rm
 * 2Enm DIFFPD Rn, Rm
 * 2Fnm DIFFPQ Rn, Rm
+** Rn=(Rn-Rm)/Sc
 ** Diff Pointer (Ptr-Ptr)=>Int
 
 * 4nxx  LDC8I Rn, imm8s
 ** Load int as 8-bit sign-extended value.
 * 5nxx  LDCTI Rn, idx8
-** Load constant integer from constant-table (32-bit).
+** Load constant integer from constant-table (32-bit, CT+idx*4).
 
 * 6edd  BRr disp10
 ** 60dd..63dd  LDCT disp10
@@ -139,18 +149,21 @@ Opcodes, 16/32 2-register forms.
 * 79ni  LEAW Rn, Rm
 * 7Ani  LEAD Rn, Rm
 * 7Bni  LEAQ Rn, Rm
-** LEA, Rm interpreted as Int (Ptr+Int*Sc => Ptr).
+** Rn=Rn+Rm*Sc
+** LEA, Rm interpreted as Int.
 
 * 7Cni  LEABC Rn, imm4s
 * 7Dni  LEAWC Rn, imm4s
 * 7Eni  LEADC Rn, imm4s
 * 7Fni  LEAQC Rn, imm4s
+** Rn=Rn+imm*Sc
 ** Adjust pointer by scaled index/offset.
 
-* 8ndd LDSP Rn, disp8
-** Load from stack variable
-* 9ndd STSP Rn, disp8
-** Store to stack variable
+* 8n0d..8n3d LDSP Rn, disp6
+* 8n4d..8n7d STSP Rn, disp6
+* 8n8d..8nBd LDSPF Fn, disp6
+* 8nCd..8nFd STSPF Fn, disp6
+** Load or Store to/from stack variable.
 
 * C0nm  ADD4F
 * C1nm  SUB4F
@@ -196,11 +209,36 @@ Opcodes, 16/32 2-register forms.
 * E00D-dsii  SHLRIC Rd, Rs, imm8
 ** Rd=Rs+(SP,tt)
 
+* E00E-(n0xx..n7xx)  LDCTI Rn, idx11  //Load Constant (Int32)
+* E00E-(n8xx..nFxx)  LDCTP Rn, idx11  //Load Constant (Long/Pointer)
+* E00F-(n0xx..n7xx)  LDCTF Rn, idx11  //Load Constant (Float)
+* E00F-(n8xx..nFxx)  LDCTD Rn, idx11  //Load Constant (Double)
+** Load constant from constant-table.
+
 * E010-ddst  ADDIL (SP,dd), Rs, Rt
 ** ...
-* E010-edst  ADDILLL (SP,d5), (SP,s5), (SP,t5)
+* E020-edst  ADDILLL (SP,d5), (SP,s5), (SP,t5)
+** ...
+* E028-edsi  ADDILLC (SP,d5), (SP,s5), imm5
 ** ...
 * E1ni-iiii  LDCI20 Rn, imm20s
+
+* E2nm-0ddd  MOVLDB Rn, (Rm, disp12s)
+* E2nm-1ddd  MOVLDW Rn, (Rm, disp12s)
+* E2nm-2ddd  MOVLDI Rn, (Rm, disp12s)
+* E2nm-3ddd  MOVLDP Rn, (Rm, disp12s)
+* E2nm-4ddd  MOVSTB (Rn, disp12s), Rm
+* E2nm-5ddd  MOVSTW (Rn, disp12s), Rm
+* E2nm-6ddd  MOVSTI (Rn, disp12s), Rm
+* E2nm-7ddd  MOVSTP (Rn, disp12s), Rm
+* E2nm-8ddd  MOVLDF Fn, (Rm, disp12s)
+* E2nm-9ddd  MOVLDD Fn, (Rm, disp12s)
+* E2nm-Addd  MOVSTF (Rn, disp12s), Fm
+* E2nm-Bddd  MOVSTD (Rn, disp12s), Fm
+* E2nm-Cddd  LEAB Rn, (Rm, disp12s)
+* E2nm-Dddd  LEAW Rn, (Rm, disp12s)
+* E2nm-Eddd  LEAD Rn, (Rm, disp12s)
+* E2nm-Fddd  LEAQ Rn, (Rm, disp12s)
 
 
 Calling Convention:
