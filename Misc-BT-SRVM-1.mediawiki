@@ -1,11 +1,13 @@
 Simplistic Register VM (Bytecode/Wordcode)
-* Registers: 16x 64-bit (Shared GPR/FPR)
-** With control registers.
-** C0: LR (Program Link Register)
-** C1: SP (Stack Pointer)
-** C2: PC (Program Counter)
-** C3: CT (Constant Table)
-** C4: SR (Status Register)
+* Registers: 16x 64-bit
+** R0..R15: Int/Ptr Regs
+** F0..F15: Float/Vec
+** C0..C15: Control Regs
+*** C0: LR (Program Link Register)
+*** C1: SP (Stack Pointer)
+*** C2: PC (Program Counter)
+*** C3: CT (Constant Table)
+*** C4: SR (Status Register)
 * Base Types:
 ** Int (Integer, 32-bit)
 ** Float
@@ -193,6 +195,13 @@ Opcodes, 16/32 2-register forms.
 * E00C-dsii  XORIC Rd, Rs, imm8
 * E00D-dsii  SHLRIC Rd, Rs, imm8
 ** Rd=Rs+(SP,tt)
+
+* E010-ddst  ADDIL (SP,dd), Rs, Rt
+** ...
+* E010-edst  ADDILLL (SP,d5), (SP,s5), (SP,t5)
+** ...
+* E1ni-iiii  LDCI20 Rn, imm20s
+
 
 Calling Convention:
 * Arguments are passed on the stack.
