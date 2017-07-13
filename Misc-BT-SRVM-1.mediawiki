@@ -108,8 +108,8 @@ Opcodes, 16/32 2-register forms.
 * 287n  JSR Rn //Call to address given in register.
 * 288n  BRAF Rn //Jump to address given as PC+2+Rn.
 * 289n  JSRF Rn //Call to address given in PC+2+Rn.
-* 28An  EXTSI Rn  //Signed int to pointer
-* 28Bn  EXTUI Rn  //Unsigned int to pointer
+* 28An  EXTSI Rn  //Signed int to quad
+* 28Bn  EXTUI Rn  //Unsigned int to quad
 * 28Cn  EXTSB Rn
 * 28Dn  EXTUB Rn
 * 28En  EXTSW Rn
@@ -187,6 +187,16 @@ Opcodes, 16/32 2-register forms.
 * D3nm  SET3XFX  (Set X in a 3-xfloat vector)
 * D4nm  SET3XFY  (Set Y in a 3-xfloat vector)
 * D5nm  SET3XFZ  (Set Z in a 3-xfloat vector)
+
+* D8nm  ADDQ Rn, Rm  (Add Quadword)
+* D9nm  SUBQ Rn, Rm  (Sub Quadword)
+* DAnm  MULQ Rn, Rm
+* DBnm  ANDQ Rn, Rm
+* DCnm  ORQ Rn, Rm
+* DDnm  XORQ Rn, Rm
+* DEnm  SHLQ Rn, Rm  (Shl Quadword << Int)
+* DFnm  SARQ Rn, Rm  (Sar Quadword >> Int)
+
 
 * Exxx-xxxx: 32 bit
 * Fxxx-xxxx: 32 bit
