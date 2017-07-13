@@ -33,6 +33,13 @@ Base Types:
 Subtypes:
 * Long: Subtype of Pointer.
 
+Misc:
+* Vec3xf, 3x float
+* Final word, low mantissa bits.
+** X: Low 11 ( 0..10)
+** Y: Low 11 (11..21)
+** Z: Low 10 (22..31)
+
 
 Opcodes, 16/32 2-register forms.
 * 00nm  ADDI Rn, Rm
