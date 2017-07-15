@@ -1,10 +1,11 @@
-Simplistic Register VM (Bytecode/Wordcode)
+BT Static Register VM (Bytecode/Wordcode)
 
 Idea:
 * Intended to run C.
 ** Lower complexity alternative to FRVM.
 ** Hopefully better suited for use as a VM bytecode than SH.
-** Intended more for a moderately simplistic VM rather than performance.
+** Intended more for a moderately simple VM rather than performance.
+* Instructions are variable-length (16 or 32 bit).
 
 Non-Goals:
 * Use as a compiler IR.
@@ -71,6 +72,9 @@ Vec3xf:
 ** X: Low 11 ( 0..10)
 ** Y: Low 11 (11..21)
 ** Z: Low 10 (22..31)
+
+Memory will be little endian.
+Data is to be kept "naturally aligned".
 
 
 === Execution Model ===
@@ -420,6 +424,25 @@ Opcodes, 16-bit forms.
 * E020-03nm  BSWAPQ Rn, Rm		//Swap QWord Bytes (Long)
 * E020-04nm  BSWAPSI Rn, Rm		//Swap dword bytes, Sign Extend to Long
 * E020-05nm  BSWAPUI Rn, Rm		//Swap dword bytes, Zero Extend to Long
+
+* E020-1nii  LDCR Cii, Rn		//Load Rn into Cii
+* E020-2nii  STCR Rn, Cii		//Store Cii into Rn
+
+* E030-niii  ADDIC Rn, imm12s
+* E031-niii  MULIC Rn, imm12s
+* E032-niii  ANDIC Rn, imm12
+* E033-niii  ORIC Rn, imm12
+* E034-niii  XORIC Rn, imm12
+* E035-niii  SHLRIC Rn, imm12
+** Rn=Rn op imm
+
+* E038-niii  ADDQC Rn, imm12s
+* E039-niii  MULQC Rn, imm12s
+* E03A-niii  ANDQC Rn, imm12
+* E03B-niii  ORQC Rn, imm12
+* E03C-niii  XORQC Rn, imm12
+* E03D-niii  SHLRQC Rn, imm12
+** Rn=Rn op imm
 
 * E1ni-iiii  LDCI20 Rn, imm20s
 ** Load 20-bit sign-extended constant.
