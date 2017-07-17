@@ -125,23 +125,23 @@ Opcodes, 16-bit forms.
 * 0Fxx  STCR   Rn, Cm
 ** Store Control Register into Register.
 
-* 10nm  MOVLDB Rn, (Rm)
-* 11nm  MOVLDW Rn, (Rm)
-* 12nm  MOVLDI Rn, (Rm)
-* 13nm  MOVLDQ Rn, (Rm)
+* 10nm  MOVB Rn, (Rm)
+* 11nm  MOVW Rn, (Rm)
+* 12nm  MOVI Rn, (Rm)
+* 13nm  MOVQ Rn, (Rm)
 ** Load Byte/Word/Int/(Long|Pointer)
-* 14nm  MOVSTB (Rn), Rm
-* 15nm  MOVSTW (Rn), Rm
-* 16nm  MOVSTI (Rn), Rm
-* 17nm  MOVSTQ (Rn), Rm
+* 14nm  MOVB (Rn), Rm
+* 15nm  MOVW (Rn), Rm
+* 16nm  MOVI (Rn), Rm
+* 17nm  MOVQ (Rn), Rm
 ** Store Byte/Word/Int/(Long|Pointer)
-* 18nm  MOVLDF Rn, (Rm)		//Load Float
-* 19nm  MOVLDD Rn, (Rm)		//Load Double
-* 1Anm  MOVSTF (Rn), Rm		//Store Float
-* 1Bnm  MOVSTD (Rn), Rm		//Store Double
+* 18nm  MOVF Rn, (Rm)		//Load Float
+* 19nm  MOVD Rn, (Rm)		//Load Double
+* 1Anm  MOVF (Rn), Rm		//Store Float
+* 1Bnm  MOVD (Rn), Rm		//Store Double
 * 1Cnm  MOVI Rn, Rm			//MOV Int
-* 1Dnm  MOVF Rn, Rm			//MOV Float
-* 1Enm  MOVQ Rn, Rm			//MOV Long/Pointer
+* 1Dnm  MOVQ Rn, Rm			//MOV Long/Pointer
+* 1Enm  MOVF Rn, Rm			//MOV Float
 * 1F0n  PUSHI Rn
 * 1F1n  PUSHF Fn
 * 1F2n  PUSHQ Rn
@@ -212,8 +212,8 @@ Opcodes, 16-bit forms.
 * 29F8  ?
 * ...
 * 29FF  ?
-* 2Anm  SDIVI Rn, Rm	//Signed Int Divide
-* 2Bnm  UDIVI Rn, Rm	//Unsigned Int Divide
+* 2Anm  TSTI Rn, Rm		//(Int, ((Rm&Rn)==0)=>SR.T )
+* 2Bnm  TSTQ Rn, Rm		//(Long, ((Rm&Rn)==0)=>SR.T )
 * 2Cnm  DIFFPB Rn, Rm
 * 2Dnm  DIFFPW Rn, Rm
 * 2Enm  DIFFPI Rn, Rm
@@ -233,10 +233,10 @@ Opcodes, 16-bit forms.
 * 39nm  CMPHSQ Rn, Rm		//Compare ULong Rn>=Rm
 * 3Axx  BRAOT  imm8			//Load+Branch via Offset Table
 * 3Bxx  BSROT  imm8			//Load+Call via Offset Table
-* 3Cnm  MOVLDF Rn, (Rm+)
-* 3Dnm  MOVLDD Rn, (Rm+)
-* 3Enm  MOVSTF (Rn+), Rm
-* 3Fnm  MOVSTD (Rn+), Rm
+* 3Cnm  MOVF Rn, (Rm+)
+* 3Dnm  MOVD Rn, (Rm+)
+* 3Enm  MOVF (Rn+), Rm
+* 3Fnm  MOVD (Rn+), Rm
 ** Load/Store Float/Double, Increment
 
 * 4nxx  LDC8I Rn, imm8s
@@ -253,24 +253,24 @@ Opcodes, 16-bit forms.
 ** 6Cdd..6Fdd  BRF disp10s
 *** Branch If true/false (disp*2)
 
-* 70ni  ADDIC Rn, imm4
-* 71ni  SUBIC Rn, imm4
-* 72ni  MULIC Rn, imm4s
+* 70ni  ADDI Rn, imm4
+* 71ni  SUBI Rn, imm4
+* 72ni  MULI Rn, imm4s
 * 73nm  SHRI Rn, Rm			//Rn=Rn>>Rm, Unsigned Int
-* 74ni  SHLIC1 Rn, imm4 	//(0..15)
-* 75ni  SHLIC1 Rn, imm4		//(16..31)
-* 74ni  SARIC2 Rn, imm4		//(0..15)
-* 77ni  SARIC2 Rn, imm4		//(16..31)
+* 74ni  SHLI1 Rn, imm4 		//(0..15)
+* 75ni  SHLI2 Rn, imm4		//(16..31)
+* 74ni  SARI1 Rn, imm4		//(0..15)
+* 77ni  SARI2 Rn, imm4		//(16..31)
 * 78nm  LEAB Rn, Rm
 * 79nm  LEAW Rn, Rm
 * 7Anm  LEAI Rn, Rm
 * 7Bnm  LEAQ Rn, Rm
 ** Rn=Rn+Rm*Sc
 ** LEA, Rm interpreted as Int.
-* 7Cni  LEABC Rn, imm4s
-* 7Dni  LEAWC Rn, imm4s
-* 7Eni  LEAIC Rn, imm4s
-* 7Fni  LEAQC Rn, imm4s
+* 7Cni  LEAB Rn, imm4s
+* 7Dni  LEAW Rn, imm4s
+* 7Eni  LEAI Rn, imm4s
+* 7Fni  LEAQ Rn, imm4s
 ** Rn=Rn+imm*Sc
 ** Adjust pointer by scaled index/offset.
 
@@ -280,34 +280,34 @@ Opcodes, 16-bit forms.
 * 8nCd..8nFd STSPF Fn, disp6		//Store Fn to (SP+disp*8)
 ** Load or Store to/from stack variable.
 
-* 90nm  MOVLDB Rn, @(Rm+)
-* 91nm  MOVLDW Rn, @(Rm+)
-* 92nm  MOVLDI Rn, @(Rm+)
-* 93nm  MOVLDQ Rn, @(Rm+)
+* 90nm  MOVB Rn, @(Rm+)
+* 91nm  MOVW Rn, @(Rm+)
+* 92nm  MOVI Rn, @(Rm+)
+* 93nm  MOVQ Rn, @(Rm+)
 ** Load Byte/Word/Int/(Long|Pointer), Increment
-* 94nm  MOVSTB @(Rn+), Rm
-* 95nm  MOVSTW @(Rn+), Rm
-* 96nm  MOVSTI @(Rn+), Rm
-* 97nm  MOVSTQ @(Rn+), Rm
+* 94nm  MOVB @(Rn+), Rm
+* 95nm  MOVW @(Rn+), Rm
+* 96nm  MOVI @(Rn+), Rm
+* 97nm  MOVQ @(Rn+), Rm
 ** Store Byte/Word/Int/(Long|Pointer), Increment
-* 98nm  MOVLDB Rn, @(-Rm)
-* 99nm  MOVLDW Rn, @(-Rm)
-* 9Anm  MOVLDI Rn, @(-Rm)
-* 9Bnm  MOVLDQ Rn, @(-Rm)
+* 98nm  MOVB Rn, @(-Rm)
+* 99nm  MOVW Rn, @(-Rm)
+* 9Anm  MOVI Rn, @(-Rm)
+* 9Bnm  MOVQ Rn, @(-Rm)
 ** Load Byte/Word/Int/(Long|Pointer), Decrement
-* 9Cnm  MOVSTB @(-Rn), Rm
-* 9Dnm  MOVSTW @(-Rn), Rm
-* 9Enm  MOVSTI @(-Rn), Rm
-* 9Fnm  MOVSTQ @(-Rn), Rm
+* 9Cnm  MOVB @(-Rn), Rm
+* 9Dnm  MOVW @(-Rn), Rm
+* 9Enm  MOVI @(-Rn), Rm
+* 9Fnm  MOVQ @(-Rn), Rm
 ** Store Byte/Word/Int/(Long|Pointer), Decrement
 
 * A0dd  ?
 * A1dd  ?
 * A2dd  ?
 * A3dd  ?
-* A4nm  TSTI Rn, Rm		//(Int, ((Rm&Rn)==0)=>SR.T )
-* A5nm  TSTQ Rn, Rm		//(Long, ((Rm&Rn)==0)=>SR.T )
-* A6nm  SHRQ Rn, Rm		//(Shr Long >> Int)
+* A4nm  ?
+* A5nm  ?
+* A6nm  ?
 * A70x  ?
 * ..
 * A7Fx  ?
@@ -377,24 +377,24 @@ Opcodes, 16-bit forms.
 * Fxxx-xxxx: 32 bit
 
 32-bit Forms.
-* E000-dsti  MOVLDB Rd, (Rs, Rt, imm4)
-* E001-dsti  MOVLDW Rd, (Rs, Rt, imm4)
-* E002-dsti  MOVLDI Rd, (Rs, Rt, imm4)
-* E003-dsti  MOVLDQ Rd, (Rs, Rt, imm4)
+* E000-dsti  MOVB Rd, (Rs, Rt, imm4)
+* E001-dsti  MOVW Rd, (Rs, Rt, imm4)
+* E002-dsti  MOVI Rd, (Rs, Rt, imm4)
+* E003-dsti  MOVQ Rd, (Rs, Rt, imm4)
 ** Load from Rs+(Rt+imm)*Sc
 
-* E004-dsti  MOVSTB (Rd, Rs, imm4), Rt
-* E005-dsti  MOVSTW (Rd, Rs, imm4), Rt
-* E006-dsti  MOVSTI (Rd, Rs, imm4), Rt
-* E007-dsti  MOVSTQ (Rd, Rs, imm4), Rt
+* E004-dsti  MOVB (Rd, Rs, imm4), Rt
+* E005-dsti  MOVW (Rd, Rs, imm4), Rt
+* E006-dsti  MOVI (Rd, Rs, imm4), Rt
+* E007-dsti  MOVQ (Rd, Rs, imm4), Rt
 ** Store to Rs+(Rt+imm)*Sc
 
-* E008-dsii  ADDIC Rd, Rs, imm8s
-* E009-dsii  MULIC Rd, Rs, imm8s
-* E00A-dsii  ANDIC Rd, Rs, imm8
-* E00B-dsii  ORIC Rd, Rs, imm8
-* E00C-dsii  XORIC Rd, Rs, imm8
-* E00D-dsii  SHLRIC Rd, Rs, imm8
+* E008-dsii  ADDI Rd, Rs, imm8s
+* E009-dsii  MULI Rd, Rs, imm8s
+* E00A-dsii  ANDI Rd, Rs, imm8
+* E00B-dsii  ORI Rd, Rs, imm8
+* E00C-dsii  XORI Rd, Rs, imm8
+* E00D-dsii  SHLRI Rd, Rs, imm8
 ** Rd=Rs op imm
 
 * E00E-(n0xx..n7xx)  LDCTI Rn, idx11  //Load Constant (Int 32)
@@ -424,41 +424,50 @@ Opcodes, 16-bit forms.
 * E020-03nm  BSWAPQ Rn, Rm		//Swap QWord Bytes (Long)
 * E020-04nm  BSWAPSI Rn, Rm		//Swap dword bytes, Sign Extend to Long
 * E020-05nm  BSWAPUI Rn, Rm		//Swap dword bytes, Zero Extend to Long
-
+* E020-06nm  ?
+* E020-07nm  SHRQ Rn, Rm		//(Shr Long >> Int)
+* E020-08nm  SDIVI Rn, Rm		//Signed Int Divide
+* E020-09nm  UDIVI Rn, Rm		//Unsigned Int Divide
+* E020-0Anm  SMODI Rn, Rm		//Signed Int Divide
+* E020-0Bnm  UMODI Rn, Rm		//Unsigned Int Divide
+* E020-0Cnm  SDIVQ Rn, Rm		//Signed Int Divide
+* E020-0Dnm  UDIVQ Rn, Rm		//Unsigned Int Divide
+* E020-0Enm  SMODQ Rn, Rm		//Signed Int Divide
+* E020-0Fnm  UMODQ Rn, Rm		//Unsigned Int Divide
 * E020-1nii  LDCR Cii, Rn		//Load Rn into Cii
 * E020-2nii  STCR Rn, Cii		//Store Cii into Rn
 
-* E030-niii  ADDIC Rn, imm12s
-* E031-niii  MULIC Rn, imm12s
-* E032-niii  ANDIC Rn, imm12
-* E033-niii  ORIC Rn, imm12
-* E034-niii  XORIC Rn, imm12
-* E035-niii  SHLRIC Rn, imm12
+* E030-niii  ADDI Rn, imm12s
+* E031-niii  MULI Rn, imm12s
+* E032-niii  ANDI Rn, imm12
+* E033-niii  ORI Rn, imm12
+* E034-niii  XORI Rn, imm12
+* E035-niii  SHLRI Rn, imm12
 ** Rn=Rn op imm
 
-* E038-niii  ADDQC Rn, imm12s
-* E039-niii  MULQC Rn, imm12s
-* E03A-niii  ANDQC Rn, imm12
-* E03B-niii  ORQC Rn, imm12
-* E03C-niii  XORQC Rn, imm12
-* E03D-niii  SHLRQC Rn, imm12
+* E038-niii  ADDQ Rn, imm12s
+* E039-niii  MULQ Rn, imm12s
+* E03A-niii  ANDQ Rn, imm12
+* E03B-niii  ORQ Rn, imm12
+* E03C-niii  XORQ Rn, imm12
+* E03D-niii  SHLRQ Rn, imm12
 ** Rn=Rn op imm
 
 * E1ni-iiii  LDCI20 Rn, imm20s
 ** Load 20-bit sign-extended constant.
 
-* E2nm-0ddd  MOVLDB Rn, (Rm, disp12s)
-* E2nm-1ddd  MOVLDW Rn, (Rm, disp12s)
-* E2nm-2ddd  MOVLDI Rn, (Rm, disp12s)
-* E2nm-3ddd  MOVLDQ Rn, (Rm, disp12s)
-* E2nm-4ddd  MOVSTB (Rn, disp12s), Rm
-* E2nm-5ddd  MOVSTW (Rn, disp12s), Rm
-* E2nm-6ddd  MOVSTI (Rn, disp12s), Rm
-* E2nm-7ddd  MOVSTQ (Rn, disp12s), Rm
-* E2nm-8ddd  MOVLDF Fn, (Rm, disp12s)	//Load Float
-* E2nm-9ddd  MOVLDD Fn, (Rm, disp12s)	//Load Double
-* E2nm-Addd  MOVSTF (Rn, disp12s), Fm	//Store Float
-* E2nm-Bddd  MOVSTD (Rn, disp12s), Fm	//Store Double
+* E2nm-0ddd  MOVB Rn, (Rm, disp12s)
+* E2nm-1ddd  MOVW Rn, (Rm, disp12s)
+* E2nm-2ddd  MOVI Rn, (Rm, disp12s)
+* E2nm-3ddd  MOVQ Rn, (Rm, disp12s)
+* E2nm-4ddd  MOVB (Rn, disp12s), Rm
+* E2nm-5ddd  MOVW (Rn, disp12s), Rm
+* E2nm-6ddd  MOVI (Rn, disp12s), Rm
+* E2nm-7ddd  MOVQ (Rn, disp12s), Rm
+* E2nm-8ddd  MOVF Fn, (Rm, disp12s)	//Load Float
+* E2nm-9ddd  MOVD Fn, (Rm, disp12s)	//Load Double
+* E2nm-Addd  MOVF (Rn, disp12s), Fm	//Store Float
+* E2nm-Bddd  MOVD (Rn, disp12s), Fm	//Store Double
 * E2nm-Cddd  LEAB Rn, (Rm, disp12s)		//Rn=Rm+disp12s
 * E2nm-Dddd  LEAW Rn, (Rm, disp12s)		//Rn=Rm+disp12s*2
 * E2nm-Eddd  LEAI Rn, (Rm, disp12s)		//Rn=Rm+disp12s*4
