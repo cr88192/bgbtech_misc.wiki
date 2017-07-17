@@ -168,15 +168,18 @@ Opcodes, 16-bit forms.
 * 1F0n  PUSHI Rn
 * 1F1n  PUSHF Fn
 * 1F2n  PUSHQ Rn
-* 1F3n  PUSHV Fn 		 //Push Fn pair
+* 1F3n  PUSHV Fn 		//Push Fn pair
 * 1F4n  POPI Rn
 * 1F5n  POPF Fn
 * 1F6n  POPQ Rn
-* 1F7n  POPV Fn 		 //Pop Fn pair
+* 1F7n  POPV Fn 		//Pop Fn pair
 * 1F8n  PUSHC Cn
 * 1F9n  POPC Cn
-* 1FAn  ?
-* ...
+* 1FAn  SYNCO Rn		//Sync Data Cache at Address
+* 1FBn  SYNCI Rn		//Sync Instruction Cache at Address
+* 1FCn  INCI Rn			//Rn=Rn+1, (Rn==0) => SR.T
+* 1FDn  DECI Rn			//Rn=Rn-1, (Rn==0) => SR.T
+* 1FEn  ?
 * 1FFn  ?
 
 * 20dd  PUSHN disp
@@ -330,10 +333,7 @@ Opcodes, 16-bit forms.
 * A3dd  ?
 * A4nm  ?
 * A5nm  ?
-* A6nm  ?
-* A70n  SYNCO Rn		//Sync Data Cache at Address
-* A71n  SYNCI Rn		//Sync Instruction Cache at Address
-* A72x  ?
+* A60x  ?
 * ...
 * A7Fx  ?
 * A8nm  ADDQ Rn, Rm  //(Add Long)
@@ -393,7 +393,7 @@ Opcodes, 16-bit forms.
 * D6Fn  ?
 * D70x  ?
 * ...
-* D7Fx  ?
+* DFFx  ?
 
 
 === Opcodes, 32-bit Forms ===
