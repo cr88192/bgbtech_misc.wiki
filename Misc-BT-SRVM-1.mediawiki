@@ -12,12 +12,6 @@ Non-Goals:
 * Dealing with variable pointer size.
 * Hardware Implementation
 
-Pointers:
-* Pointers will always be represented in-memory as 64 bits.
-* Pointer-specific operations may ignore the high-bits if N/A.
-** Ex: LEA on a 32-bit target is not required to do 64-bit arithmetic.
-** Pointer compare will behave as appropriate for the target.
-
 
 === Registers ===
 
@@ -76,6 +70,19 @@ Vec3xf:
 Memory will be little endian.
 Data is to be kept "naturally aligned".
 
+=== Memory Model ===
+
+Pointers:
+* Pointers will always be represented in-memory as 64 bits.
+* Pointer-specific operations may ignore the high-bits if N/A.
+** Ex: LEA on a 32-bit target is not required to do 64-bit arithmetic.
+** Pointer compare will behave as appropriate for the target.
+
+The memory layout will be use-case or VM specific.
+* A program may be executed within the host memory space or within a sandboxed virtual space.
+* Libraries will generally be loaded in an existing address space.
+* Binary images will generally be given their own address space.
+
 
 === Execution Model ===
 
@@ -106,6 +113,17 @@ Branches:
 Combining Ops:
 * Compare+Branch ops may combine.
 * Compare+STTI/STNTI may combine.
+
+
+A program may support self-modifying code.
+* However, an explicit cache flush will be required if the memory for previously executed code is modified.
+* Failing to flush the cache may lead to undefined results.
+
+Memory accesses are not necessarily strictly synchronized between threads.
+* Memory writes may not be visible to other threads for an indeterminate period of time.
+* Memory reads may not necessarily reflect the most recent view of memory.
+* Synchronization ops may be required for accesses to memory shared between threads.
+** Access to memory via a volatile pointer is to use synchronization operators.
 
 
 === Opcodes, 16-bit Forms ===
@@ -209,8 +227,8 @@ Opcodes, 16-bit forms.
 * 29F2  SLEEP		//Halt/Sleep
 * 29F3  RTE			//Return (Interrupt)
 * 29F4  BREAK		//Breakpoint
-* 29F5  SYNCO		//Sync Data Cache
-* 29F6  SYNCI		//Sync Instruction Cache
+* 29F5  SYNCO		//Sync Data Cache (All)
+* 29F6  SYNCI		//Sync Instruction Cache (All)
 * 29F7  LABEL		//End Instruction Trace (Hint)
 ** Indicates that multiple control-flow paths converge following this op.
 ** Mostly serves as an optimization hint for the trace decoder.
@@ -313,8 +331,10 @@ Opcodes, 16-bit forms.
 * A4nm  ?
 * A5nm  ?
 * A6nm  ?
-* A70x  ?
-* ..
+* A70n  SYNCO Rn		//Sync Data Cache at Address
+* A71n  SYNCI Rn		//Sync Instruction Cache at Address
+* A72x  ?
+* ...
 * A7Fx  ?
 * A8nm  ADDQ Rn, Rm  //(Add Long)
 * A9nm  SUBQ Rn, Rm  //(Sub Long)
@@ -450,6 +470,9 @@ Opcodes, 16-bit forms.
 * E035-niii  SHLRI Rn, imm12
 ** Rn=Rn op imm
 
+* E036-dsti  MOVV Fd, (Rs, Rt, imm4)
+* E037-dsti  MOVV (Rd, Rs, imm4), Ft
+
 * E038-niii  ADDQ Rn, imm12s
 * E039-niii  MULQ Rn, imm12s
 * E03A-niii  ANDQ Rn, imm12
@@ -458,12 +481,19 @@ Opcodes, 16-bit forms.
 * E03D-niii  SHLRQ Rn, imm12
 ** Rn=Rn op imm
 
-* E440-nddd LDSPQ Rn, disp12		//Load Rn from (SP+disp*8)
-* E441-nddd STSPQ Rn, disp12		//Store Rn to (SP+disp*8)
-* E442-nddd LDSPF Fn, disp12		//Load Fn from (SP+disp*8)
-* E443-nddd STSPF Fn, disp12		//Store Fn to (SP+disp*8)
+* E03E-nmii  MOVV Fn, (Rm, disp8s)
+* E03F-nmii  MOVV (Rn, disp8s), Fm
+
+* E44n-0ddd  LDSPQ Rn, disp12		//Load Rn from (SP+disp*8)
+* E44m-1ddd  STSPQ disp12, Rn		//Store Rn to (SP+disp*8)
+* E44n-2ddd  LDSPF Fn, disp12		//Load Fn from (SP+disp*8)
+* E44m-3ddd  STSPF disp12, Fn		//Store Fn to (SP+disp*8)
 ** Load or Store to/from stack variable.
-* E444-nddd LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
+* E44n-4ddd  LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
+* E44n-4ddd  ?
+* E44n-6ddd  LDSPV Rn, disp12		//Load Vector 
+* E44m-7ddd  STSPV disp12, Rm		//Store Vector
+
 
 * E1ni-iiii  LDCI20 Rn, imm20s
 ** Load 20-bit sign-extended constant.
