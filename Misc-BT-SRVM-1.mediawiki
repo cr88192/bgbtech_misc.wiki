@@ -530,8 +530,33 @@ Opcodes, 16-bit forms.
 ** E3Cd-dddd  ?
 ** E3Ed-dddd  ?
 
-=== Opcodes, 64-bit Forms, Possible ===
+=== Opcodes, 64-bit Forms (Possible) ===
 
 * FFxx-xxxx-xxxx-xxxx: 64 bit
 
 * FF0n-iiii-iiii-iiii  MOVI48 Rn, imm
+* FF10-0dst-iiii-iiii  MOVB Rd, (Rs, Rt, imm32)
+* FF10-1dst-iiii-iiii  MOVW Rd, (Rs, Rt, imm32)
+* FF10-2dst-iiii-iiii  MOVI Rd, (Rs, Rt, imm32)
+* FF10-3dst-iiii-iiii  MOVQ Rd, (Rs, Rt, imm32)
+* FF10-4dst-iiii-iiii  MOVB (Rd, Rs, imm32), Rt
+* FF10-5dst-iiii-iiii  MOVW (Rd, Rs, imm32), Rt
+* FF10-6dst-iiii-iiii  MOVI (Rd, Rs, imm32), Rt
+* FF10-7dst-iiii-iiii  MOVQ (Rd, Rs, imm32), Rt
+* FF10-8dst-iiii-iiii  MOVF Rd, (Rs, Rt, imm32)
+* FF10-9dst-iiii-iiii  MOVD Rd, (Rs, Rt, imm32)
+* FF10-Adst-iiii-iiii  MOVF (Rd, Rs, imm32), Rt
+* FF10-Bdst-iiii-iiii  MOVD (Rd, Rs, imm32), Rt
+* FF10-C0nm-iiii-iiii  MOVB Rn, (Rm, imm32)
+* FF10-C1nm-iiii-iiii  MOVW Rn, (Rm, imm32)
+* FF10-C2nm-iiii-iiii  MOVI Rn, (Rm, imm32)
+* FF10-C3nm-iiii-iiii  MOVQ Rn, (Rm, imm32)
+* FF10-C4nm-iiii-iiii  MOVB (Rn, imm32), Rm
+* FF10-C5nm-iiii-iiii  MOVW (Rn, imm32), Rm
+* FF10-C6nm-iiii-iiii  MOVI (Rn, imm32), Rm
+* FF10-C7nm-iiii-iiii  MOVQ (Rn, imm32), Rm
+* FF10-C8nm-iiii-iiii  MOVF Rn, (Rm, imm32)
+* FF10-C9nm-iiii-iiii  MOVD Rn, (Rm, imm32)
+* FF10-CAnm-iiii-iiii  MOVF (Rn, imm32), Rm
+* FF10-CBnm-iiii-iiii  MOVD (Rn, imm32), Rm
+
