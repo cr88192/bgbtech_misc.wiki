@@ -529,3 +529,9 @@ Opcodes, 16-bit forms.
 *** Branch If true/false (disp*2)
 ** E3Cd-dddd  ?
 ** E3Ed-dddd  ?
+
+=== Opcodes, 64-bit Forms, Possible ===
+
+* FFxx-xxxx-xxxx-xxxx: 64 bit
+
+* FF0n-iiii-iiii-iiii  MOVI48 Rn, imm
