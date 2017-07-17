@@ -14,7 +14,7 @@ Non-Goals:
 
 Pointers:
 * Pointers will always be represented in-memory as 64 bits.
-* Pointer operations may ignore the high-bits if N/A.
+* Pointer-specific operations may ignore the high-bits if N/A.
 ** Ex: LEA on a 32-bit target is not required to do 64-bit arithmetic.
 ** Pointer compare will behave as appropriate for the target.
 
@@ -101,6 +101,11 @@ Branches:
 * Generally relative to the word immediately following the branch.
 * This ISA does not use a delay slot.
 * The value of SR.T will be undefined following a branch.
+* Also SR.T will be undefined following STTI and STNTI.
+
+Combining Ops:
+* Compare+Branch ops may combine.
+* Compare+STTI/STNTI may combine.
 
 
 === Opcodes, 16-bit Forms ===
@@ -120,9 +125,9 @@ Opcodes, 16-bit forms.
 * 0Bnm  DIVF   Rn, Rm
 * 0Cnm  CVTI2F Rn, Rm
 * 0Dnm  CVTF2I Rn, Rm
-* 0Exx  LDCR   Cn, Rm
+* 0Enm  LDCR   Cn, Rm
 ** Load Register into Control Register.
-* 0Fxx  STCR   Rn, Cm
+* 0Fnm  STCR   Rn, Cm
 ** Store Control Register into Register.
 
 * 10nm  MOVB Rn, (Rm)
@@ -212,8 +217,8 @@ Opcodes, 16-bit forms.
 * 29F8  ?
 * ...
 * 29FF  ?
-* 2Anm  TSTI Rn, Rm		//(Int, ((Rm&Rn)==0)=>SR.T )
-* 2Bnm  TSTQ Rn, Rm		//(Long, ((Rm&Rn)==0)=>SR.T )
+* 2Anm  TSTI Rn, Rm		//(Int, ((Rm&Rn)==0) => SR.T )
+* 2Bnm  TSTQ Rn, Rm		//(Long, ((Rm&Rn)==0) => SR.T )
 * 2Cnm  DIFFPB Rn, Rm
 * 2Dnm  DIFFPW Rn, Rm
 * 2Enm  DIFFPI Rn, Rm
@@ -239,9 +244,9 @@ Opcodes, 16-bit forms.
 * 3Fnm  MOVD (Rn+), Rm
 ** Load/Store Float/Double, Increment
 
-* 4nxx  LDC8I Rn, imm8s
+* 4nii  LDC8I Rn, imm8s
 ** Load int as 8-bit sign-extended value.
-* 5nxx  LDCTI Rn, idx8
+* 5nii  LDCTI Rn, idx8
 ** Load constant integer from constant-table (32-bit, CT+idx*4).
 
 * 6edd  BRr disp10
@@ -280,25 +285,25 @@ Opcodes, 16-bit forms.
 * 8nCd..8nFd STSPF Fn, disp6		//Store Fn to (SP+disp*8)
 ** Load or Store to/from stack variable.
 
-* 90nm  MOVB Rn, @(Rm+)
-* 91nm  MOVW Rn, @(Rm+)
-* 92nm  MOVI Rn, @(Rm+)
-* 93nm  MOVQ Rn, @(Rm+)
+* 90nm  MOVB Rn, (Rm+)
+* 91nm  MOVW Rn, (Rm+)
+* 92nm  MOVI Rn, (Rm+)
+* 93nm  MOVQ Rn, (Rm+)
 ** Load Byte/Word/Int/(Long|Pointer), Increment
-* 94nm  MOVB @(Rn+), Rm
-* 95nm  MOVW @(Rn+), Rm
-* 96nm  MOVI @(Rn+), Rm
-* 97nm  MOVQ @(Rn+), Rm
+* 94nm  MOVB (Rn+), Rm
+* 95nm  MOVW (Rn+), Rm
+* 96nm  MOVI (Rn+), Rm
+* 97nm  MOVQ (Rn+), Rm
 ** Store Byte/Word/Int/(Long|Pointer), Increment
-* 98nm  MOVB Rn, @(-Rm)
-* 99nm  MOVW Rn, @(-Rm)
-* 9Anm  MOVI Rn, @(-Rm)
-* 9Bnm  MOVQ Rn, @(-Rm)
+* 98nm  MOVB Rn, (-Rm)
+* 99nm  MOVW Rn, (-Rm)
+* 9Anm  MOVI Rn, (-Rm)
+* 9Bnm  MOVQ Rn, (-Rm)
 ** Load Byte/Word/Int/(Long|Pointer), Decrement
-* 9Cnm  MOVB @(-Rn), Rm
-* 9Dnm  MOVW @(-Rn), Rm
-* 9Enm  MOVI @(-Rn), Rm
-* 9Fnm  MOVQ @(-Rn), Rm
+* 9Cnm  MOVB (-Rn), Rm
+* 9Dnm  MOVW (-Rn), Rm
+* 9Enm  MOVI (-Rn), Rm
+* 9Fnm  MOVQ (-Rn), Rm
 ** Store Byte/Word/Int/(Long|Pointer), Decrement
 
 * A0dd  ?
@@ -397,10 +402,10 @@ Opcodes, 16-bit forms.
 * E00D-dsii  SHLRI Rd, Rs, imm8
 ** Rd=Rs op imm
 
-* E00E-(n0xx..n7xx)  LDCTI Rn, idx11  //Load Constant (Int 32)
-* E00E-(n8xx..nFxx)  LDCTQ Rn, idx11  //Load Constant (Long/Pointer)
-* E00F-(n0xx..n7xx)  LDCTF Rn, idx11  //Load Constant (Float 32)
-* E00F-(n8xx..nFxx)  LDCTD Rn, idx11  //Load Constant (Double)
+* E00E-(n0ii..n7ii)  LDCTI Rn, idx11  //Load Constant (Int 32)
+* E00E-(n8ii..nFxx)  LDCTQ Rn, idx11  //Load Constant (Long/Pointer)
+* E00F-(n0ii..n7xx)  LDCTF Rn, idx11  //Load Constant (Float 32)
+* E00F-(n8ii..nFxx)  LDCTD Rn, idx11  //Load Constant (Double)
 ** Load constant from constant-table.
 
 * E010-edst  ADDI/Q Rd, Rs, Rt
@@ -453,6 +458,13 @@ Opcodes, 16-bit forms.
 * E03D-niii  SHLRQ Rn, imm12
 ** Rn=Rn op imm
 
+* E440-nddd LDSPQ Rn, disp12		//Load Rn from (SP+disp*8)
+* E441-nddd STSPQ Rn, disp12		//Store Rn to (SP+disp*8)
+* E442-nddd LDSPF Fn, disp12		//Load Fn from (SP+disp*8)
+* E443-nddd STSPF Fn, disp12		//Store Fn to (SP+disp*8)
+** Load or Store to/from stack variable.
+* E444-nddd LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
+
 * E1ni-iiii  LDCI20 Rn, imm20s
 ** Load 20-bit sign-extended constant.
 
@@ -487,4 +499,3 @@ Opcodes, 16-bit forms.
 *** Branch If true/false (disp*2)
 ** E3Cd-dddd  ?
 ** E3Ed-dddd  ?
-
