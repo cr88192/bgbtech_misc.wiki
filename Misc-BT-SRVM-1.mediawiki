@@ -202,7 +202,7 @@ Opcodes, 16-bit forms.
 * 285n  CMPPLQ Rn	//Long, Rn>0
 * 286n  JMP Rn		//Jump to address given in register.
 * 287n  JSR Rn		//Call to address given in register.
-* 288n  BRAF Rn		//Jump to address given as PC+2+Rn.
+* 288n  JMPF Rn		//Jump to address given as PC+2+Rn.
 * 289n  JSRF Rn		//Call to address given in PC+2+Rn.
 * 28An  EXTSI Rn	//Signed Int to Long
 * 28Bn  EXTUI Rn	//Unsigned Int to Long
@@ -358,6 +358,7 @@ Opcodes, 16-bit forms.
 ** The exact assignment of instructions in this range is flexible.
 ** May depend on active vector mode.
 
+Vector Block (Float32)
 * C0nm  ADD4F   Fn, Fm  //(Add 4 float vector)
 * C1nm  SUB4F   Fn, Fm  //(Sub 4 float vector)
 * C2nm  MUL4F   Fn, Fm  //(Mul 4 float vector)
@@ -547,16 +548,20 @@ Opcodes, 16-bit forms.
 * FF10-9dst-iiii-iiii  MOVD Rd, (Rs, Rt, imm32)
 * FF10-Adst-iiii-iiii  MOVF (Rd, Rs, imm32), Rt
 * FF10-Bdst-iiii-iiii  MOVD (Rd, Rs, imm32), Rt
-* FF10-C0nm-iiii-iiii  MOVB Rn, (Rm, imm32)
-* FF10-C1nm-iiii-iiii  MOVW Rn, (Rm, imm32)
-* FF10-C2nm-iiii-iiii  MOVI Rn, (Rm, imm32)
-* FF10-C3nm-iiii-iiii  MOVQ Rn, (Rm, imm32)
-* FF10-C4nm-iiii-iiii  MOVB (Rn, imm32), Rm
-* FF10-C5nm-iiii-iiii  MOVW (Rn, imm32), Rm
-* FF10-C6nm-iiii-iiii  MOVI (Rn, imm32), Rm
-* FF10-C7nm-iiii-iiii  MOVQ (Rn, imm32), Rm
-* FF10-C8nm-iiii-iiii  MOVF Rn, (Rm, imm32)
-* FF10-C9nm-iiii-iiii  MOVD Rn, (Rm, imm32)
-* FF10-CAnm-iiii-iiii  MOVF (Rn, imm32), Rm
-* FF10-CBnm-iiii-iiii  MOVD (Rn, imm32), Rm
+* FF10-Cdst-iiii-iiii  MOVV Rd, (Rs, Rt, imm32)
+* FF10-Ddst-iiii-iiii  MOVV (Rd, Rs, imm32), Rt
+* FF10-E0nm-iiii-iiii  MOVB Rn, (Rm, imm32)
+* FF10-E1nm-iiii-iiii  MOVW Rn, (Rm, imm32)
+* FF10-E2nm-iiii-iiii  MOVI Rn, (Rm, imm32)
+* FF10-E3nm-iiii-iiii  MOVQ Rn, (Rm, imm32)
+* FF10-E4nm-iiii-iiii  MOVB (Rn, imm32), Rm
+* FF10-E5nm-iiii-iiii  MOVW (Rn, imm32), Rm
+* FF10-E6nm-iiii-iiii  MOVI (Rn, imm32), Rm
+* FF10-E7nm-iiii-iiii  MOVQ (Rn, imm32), Rm
+* FF10-E8nm-iiii-iiii  MOVF Rn, (Rm, imm32)
+* FF10-E9nm-iiii-iiii  MOVD Rn, (Rm, imm32)
+* FF10-EAnm-iiii-iiii  MOVF (Rn, imm32), Rm
+* FF10-EBnm-iiii-iiii  MOVD (Rn, imm32), Rm
+* FF10-ECnm-iiii-iiii  MOVF Rn, (Rm, imm32)
+* FF10-EDnm-iiii-iiii  MOVF (Rn, imm32), Rm
 
