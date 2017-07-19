@@ -1,4 +1,7 @@
 Idea: Extended form of DXT5/BC3, with added 4:2:0 subsampled-chroma mode.
+* IIRC, Tested: actually worked pretty ok.
+* Drawback: this would need hardware support to be usable.
+
 
 AlphaSubBlock:
 * AlphaA:BYTE
