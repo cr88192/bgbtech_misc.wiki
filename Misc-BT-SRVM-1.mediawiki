@@ -200,10 +200,10 @@ Opcodes, 16-bit forms.
 * 283n  CMPPLF Rn	//Float, Rn>0
 * 284n  CMPPZQ Rn	//Long, Rn>=0
 * 285n  CMPPLQ Rn	//Long, Rn>0
-* 286n  JMP Rn		//Jump to address given in register.
-* 287n  JSR Rn		//Call to address given in register.
-* 288n  JMPF Rn		//Jump to address given as PC+2+Rn.
-* 289n  JSRF Rn		//Call to address given in PC+2+Rn.
+* 286m  JMP Rn		//Jump to address given in register.
+* 287m  JSR Rn		//Call to address given in register.
+* 288m  JMPF Rn		//Jump to address given as PC+2+Rn.
+* 289m  JSRF Rn		//Call to address given in PC+2+Rn.
 * 28An  EXTSI Rn	//Signed Int to Long
 * 28Bn  EXTUI Rn	//Unsigned Int to Long
 * 28Cn  EXTSB Rn	//Signed Byte to Int
