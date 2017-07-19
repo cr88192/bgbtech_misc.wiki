@@ -17,7 +17,10 @@ Non-Goals:
 
 Registers: 16x 64-bit
 * R0..R15: Int/Ptr Registers
-* F0..F15: Float/Vec Registers
+** R0L..R15L: Low Int of R0..R15
+** R0H..R15H: High Int of R0..R15
+* F0..F15: Float/Vec Registers (Basic)
+* F16..F31: Float/Vec Registers (? Ext)
 * C0..C15: Control Regs
 ** C0: LR (Link Register)
 ** C1: SP (Stack Pointer)
@@ -62,13 +65,18 @@ Base Types:
 
 Vec3xf:
 * Vec3xf, 3x float
-* Final word, low mantissa bits.
-** X: Low 11 ( 0..10)
-** Y: Low 11 (11..21)
-** Z: Low 10 (22..31)
+* Final dword, low mantissa bits.
+** Z: Bits  0.. 9
+** Y: Bits 10..20
+** X: Bits 21..31
+* Behaves like a 3 float vector with extra bits added to the mantissa for each component.
+** If the fourth component is zeroed, vec3xf is structurally equivalent to a 3-float vector.
 
-Memory will be little endian.
-Data is to be kept "naturally aligned".
+Memory:
+* Native byte order will be little endian.
+* Data is to be kept "naturally aligned".
+** 64-bit types will have a 64 bit alignment.
+
 
 === Memory Model ===
 
@@ -462,6 +470,9 @@ Vector Block (Float32)
 * E020-0Fnm  UMODQ Rn, Rm		//Unsigned Int Divide
 * E020-1nii  LDCR Cii, Rn		//Load Rn into Cii
 * E020-2nii  STCR Rn, Cii		//Store Cii into Rn
+* E020-3enm  MOV2 Rn, Rm		//Store Cii into Rn
+** e: ttnm
+** tt: 0=Int, 1=Quad, 2=Float, 3=Double
 
 * E030-niii  ADDI Rn, imm12s
 * E031-niii  MULI Rn, imm12s
@@ -491,7 +502,7 @@ Vector Block (Float32)
 * E44m-3ddd  STSPF disp12, Fn		//Store Fn to (SP+disp*8)
 ** Load or Store to/from stack variable.
 * E44n-4ddd  LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
-* E44n-4ddd  ?
+* E44n-5ddd  ?
 * E44n-6ddd  LDSPV Rn, disp12		//Load Vector 
 * E44m-7ddd  STSPV disp12, Rm		//Store Vector
 
@@ -531,8 +542,12 @@ Vector Block (Float32)
 ** E3Cd-dddd  ?
 ** E3Ed-dddd  ?
 
+
 === Opcodes, 64-bit Forms (Possible) ===
 
+* FCxx-xxxx-xxxx-xxxx: 64 bit
+* FDxx-xxxx-xxxx-xxxx: 64 bit
+* FExx-xxxx-xxxx-xxxx: 64 bit
 * FFxx-xxxx-xxxx-xxxx: 64 bit
 
 * FF0n-iiii-iiii-iiii  MOVI48 Rn, imm
