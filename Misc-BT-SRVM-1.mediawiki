@@ -1,5 +1,7 @@
 BT Static Register VM (Bytecode/Wordcode)
 
+Arch FOURCC: 'BSR1'
+
 Idea:
 * Intended to run C.
 ** Lower complexity alternative to FRVM.
@@ -11,8 +13,6 @@ Non-Goals:
 * Use as a compiler IR.
 * Dealing with variable pointer size.
 * Hardware Implementation
-
-Arch FOURCC: 'BSR1'
 
 
 === Registers ===
