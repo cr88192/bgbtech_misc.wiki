@@ -12,6 +12,8 @@ Non-Goals:
 * Dealing with variable pointer size.
 * Hardware Implementation
 
+Arch FOURCC: 'BSR1'
+
 
 === Registers ===
 
@@ -132,6 +134,20 @@ Memory accesses are not necessarily strictly synchronized between threads.
 * Memory reads may not necessarily reflect the most recent view of memory.
 * Synchronization ops may be required for accesses to memory shared between threads.
 ** Access to memory via a volatile pointer is to use synchronization operators.
+
+Traces:
+* Variable Fixed limit.
+* A trace will end on a control-flow instruction (or a LABEL).
+** The control-flow op or LABEL will be in the tail position of the preceding trace.
+** LABEL ops will not be required.
+* Loads and constants may be propagated to subsequent instructions.
+** LDCT instructions will assume the load to be constant.
+*** Modification to constant-table data will be equivalent to a self-modifying-code condition.
+*** Behavior of reaching an LDCT with a non-constant CT value will be undefined.
+*** Behavior will be local to a given address space.
+** LDOT will assume the address to be constant.
+*** However, LDOT will be treated as a memory load relative to a fixed address.
+*** Behavior will be local to a given address space.
 
 
 === Opcodes, 16-bit Forms ===
