@@ -19,10 +19,14 @@ Non-Goals:
 
 Registers: 16x 64-bit
 * R0..R15: Int/Ptr Registers
-** R0L..R15L: Low Int of R0..R15
-** R0H..R15H: High Int of R0..R15
-* F0..F15: Float/Vec Registers (Basic)
-* F16..F31: Float/Vec Registers (? Ext)
+** R0L..R15L: Low half of R0..R15
+** R0H..R15H: High half of R0..R15
+* F0..F15: Double Registers (Basic)
+** F0L..F15L: Low half of F0..F15 (Scalar Float)
+** F0H..F15H: High half of F0..F15 (Scalar Float)
+** X0..X15: Vector Registers
+** X0L..X15L: Low half of Vector registers (Equivalent to F0..F15).
+** X0H..X15H: High half of Vector registers.
 * C0..C15: Control Regs
 ** C0: LR (Link Register)
 ** C1: SP (Stack Pointer)
@@ -56,6 +60,7 @@ Base Types:
 * Long (Integer, 64-bit)
 * Float
 ** In registers, represented as a double.
+** Nominally, scalar arithmetic will be done as double.
 * Pointer (Machine-dependent, nominally 64-bit)
 ** Size will be fixed at 64-bits when program is compiled.
 ** Will also serve as a 64-bit integer type.
@@ -107,10 +112,11 @@ Calling Convention:
 * R0/R1 are used for return values.
 * R2 is used to pass a struct return address.
 * R4..R7 used for Int/Pointer arguments.
-* F4..F7 used for Float/Double arguments.
+* F4..F7 used for Float/Double/Vector arguments.
 * Structs are passed by reference (if they don't fit in a register).
 * R8..R15 are callee save
 * F8..F15 are callee save
+** X8H..X15H are also callee save.
 
 Stack advances downwards with stack-relative references relative to the current stack bottom.
 
@@ -307,9 +313,9 @@ Opcodes, 16-bit forms.
 * 71ni  SUBI Rn, imm4
 * 72ni  MULI Rn, imm4s
 * 73nm  SHRI Rn, Rm			//Rn=Rn>>Rm, Unsigned Int
-* 74ni  SHLI1 Rn, imm4 		//(0..15)
+* 74ni  SHLI1 Rn, imm4 		//( 0..15)
 * 75ni  SHLI2 Rn, imm4		//(16..31)
-* 74ni  SARI1 Rn, imm4		//(0..15)
+* 74ni  SARI1 Rn, imm4		//( 0..15)
 * 77ni  SARI2 Rn, imm4		//(16..31)
 * 78nm  LEAB Rn, Rm
 * 79nm  LEAW Rn, Rm
@@ -334,22 +340,22 @@ Opcodes, 16-bit forms.
 * 91nm  MOVW Rn, (Rm+)
 * 92nm  MOVI Rn, (Rm+)
 * 93nm  MOVQ Rn, (Rm+)
-** Load Byte/Word/Int/(Long|Pointer), Increment
+** Load Byte/Word/Int/(Long|Pointer), Increment Address
 * 94nm  MOVB (Rn+), Rm
 * 95nm  MOVW (Rn+), Rm
 * 96nm  MOVI (Rn+), Rm
 * 97nm  MOVQ (Rn+), Rm
-** Store Byte/Word/Int/(Long|Pointer), Increment
+** Store Byte/Word/Int/(Long|Pointer), Increment Address
 * 98nm  MOVB Rn, (-Rm)
 * 99nm  MOVW Rn, (-Rm)
 * 9Anm  MOVI Rn, (-Rm)
 * 9Bnm  MOVQ Rn, (-Rm)
-** Load Byte/Word/Int/(Long|Pointer), Decrement
+** Load Byte/Word/Int/(Long|Pointer), Decrement Address
 * 9Cnm  MOVB (-Rn), Rm
 * 9Dnm  MOVW (-Rn), Rm
 * 9Enm  MOVI (-Rn), Rm
 * 9Fnm  MOVQ (-Rn), Rm
-** Store Byte/Word/Int/(Long|Pointer), Decrement
+** Store Byte/Word/Int/(Long|Pointer), Decrement Address
 
 * A0dd  ?
 * A1dd  ?
@@ -466,7 +472,7 @@ Vector Block (Float32)
 * E018-edst  ADDF/D Rd, Rs, Rt
 * E019-edst  SUBF/D Rd, Rs, Rt
 * E01A-edst  MULF/D Rd, Rs, Rt
-* E01B-edst  ANDF/D Rd, Rs, Rt
+* E01B-edst  DIVF/D Rd, Rs, Rt
 
 * E020-00nm  BSWAPSW Rn, Rm		//Swap word bytes, Sign Extend
 * E020-01nm  BSWAPUW Rn, Rm		//Swap word bytes, Zero Extend
@@ -484,9 +490,23 @@ Vector Block (Float32)
 * E020-0Dnm  UDIVQ Rn, Rm		//Unsigned Int Divide
 * E020-0Enm  SMODQ Rn, Rm		//Signed Int Divide
 * E020-0Fnm  UMODQ Rn, Rm		//Unsigned Int Divide
-* E020-1nii  LDCR Cii, Rn		//Load Rn into Cii
-* E020-2nii  STCR Rn, Cii		//Store Cii into Rn
-* E020-3enm  MOV2 Rn, Rm		//Store Cii into Rn
+
+* E020-10nm  LDIOI Rn, (Rm)		//Load DWord from IO Bus
+* E020-11nm  LDIOQ Rn, (Rm)		//Load QWord from IO Bus
+* E020-12nm  STIOI (Rn), Rm		//Store DWord to IO Bus
+* E020-13nm  STIOQ (Rn), Rm		//Store QWord to IO Bus
+* E020-14xx  ?
+* ...
+* E020-1Fxx  ?
+* E020-20xx  ?
+* ...
+* E020-7Fxx  ?
+
+
+* E021-0xxx  ?
+* E021-1nii  LDCR Cii, Rn		//Load Rn into Cii
+* E021-2nii  STCR Rn, Cii		//Store Cii into Rn
+* E021-3enm  / MOV2 Rn, Rm		//Store Cii into Rn
 ** e: ttnm
 ** tt: 0=Int, 1=Quad, 2=Float, 3=Double
 
@@ -495,7 +515,7 @@ Vector Block (Float32)
 * E032-niii  ANDI Rn, imm12
 * E033-niii  ORI Rn, imm12
 * E034-niii  XORI Rn, imm12
-* E035-niii  SHLRI Rn, imm12
+* E035-niii  / SHLRI Rn, imm12
 ** Rn=Rn op imm
 
 * E036-dsti  MOVV Fd, (Rs, Rt, imm4)
@@ -506,24 +526,39 @@ Vector Block (Float32)
 * E03A-niii  ANDQ Rn, imm12
 * E03B-niii  ORQ Rn, imm12
 * E03C-niii  XORQ Rn, imm12
-* E03D-niii  SHLRQ Rn, imm12
 ** Rn=Rn op imm
+
+* E03D-eenm  MOV2 Rn, Rm		//Extended MOV
+** ee: tttt-nnmm
+** tttt:
+*** 0000: RnL/RnH, RmL/RmH
+*** 0001: RnL/RnH, FmL/FmH
+*** 0010: Rn, XmL/XmH
+*** 0011: ?
+*** 0100: FnL/FnH, RmL/RmH
+*** 0101: FnL/FnH, FmL/FmH
+*** 011x: ?
+*** 1000: XnL/XnH, Rm
+*** 1001: ?
+*** 1010: XnL/XnH, XmL/XmH
+*** 1011: Xn, Xm
+*** 11xx: ?
 
 * E03E-nmii  MOVV Fn, (Rm, disp8s)
 * E03F-nmii  MOVV (Rn, disp8s), Fm
 
-* E44n-0ddd  LDSPQ Rn, disp12		//Load Rn from (SP+disp*8)
-* E44m-1ddd  STSPQ disp12, Rn		//Store Rn to (SP+disp*8)
-* E44n-2ddd  LDSPF Fn, disp12		//Load Fn from (SP+disp*8)
-* E44m-3ddd  STSPF disp12, Fn		//Store Fn to (SP+disp*8)
+* E04n-0ddd  LDSPQ Rn, disp12		//Load Rn from (SP+disp*8)
+* E04m-1ddd  STSPQ disp12, Rn		//Store Rn to (SP+disp*8)
+* E04n-2ddd  LDSPF Fn, disp12		//Load Fn from (SP+disp*8)
+* E04m-3ddd  STSPF disp12, Fn		//Store Fn to (SP+disp*8)
 ** Load or Store to/from stack variable.
-* E44n-4ddd  LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
-* E44n-5ddd  ?
-* E44n-6ddd  LDSPV Rn, disp12		//Load Vector 
-* E44m-7ddd  STSPV disp12, Rm		//Store Vector
+* E04n-4ddd  LEASP Rn, disp12		//Load Address of (SP+disp*8) into Rn
+* E04n-5ddd  ?
+* E04n-6ddd  LDSPV Rn, disp12		//Load Vector 
+* E04m-7ddd  STSPV disp12, Rm		//Store Vector
 
 
-* E1ni-iiii  LDCI20 Rn, imm20s
+* E1ni-iiii  LDC20I Rn, imm20s
 ** Load 20-bit sign-extended constant.
 
 * E2nm-0ddd  MOVB Rn, (Rm, disp12s)
@@ -534,10 +569,10 @@ Vector Block (Float32)
 * E2nm-5ddd  MOVW (Rn, disp12s), Rm
 * E2nm-6ddd  MOVI (Rn, disp12s), Rm
 * E2nm-7ddd  MOVQ (Rn, disp12s), Rm
-* E2nm-8ddd  MOVF Fn, (Rm, disp12s)	//Load Float
-* E2nm-9ddd  MOVD Fn, (Rm, disp12s)	//Load Double
-* E2nm-Addd  MOVF (Rn, disp12s), Fm	//Store Float
-* E2nm-Bddd  MOVD (Rn, disp12s), Fm	//Store Double
+* E2nm-8ddd  MOVF Fn, (Rm, disp12s)		//Load Float
+* E2nm-9ddd  MOVD Fn, (Rm, disp12s)		//Load Double
+* E2nm-Addd  MOVF (Rn, disp12s), Fm		//Store Float
+* E2nm-Bddd  MOVD (Rn, disp12s), Fm		//Store Double
 * E2nm-Cddd  LEAB Rn, (Rm, disp12s)		//Rn=Rm+disp12s
 * E2nm-Dddd  LEAW Rn, (Rm, disp12s)		//Rn=Rm+disp12s*2
 * E2nm-Eddd  LEAI Rn, (Rm, disp12s)		//Rn=Rm+disp12s*4
