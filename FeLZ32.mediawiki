@@ -1,4 +1,9 @@
-== Header ==
+== Format ==
+
+A standalone FeLz32 file consists of a file header followed by a compressed payload.
+
+
+=== Header ===
 
 Standalone File Header:
  	FOURCC magic0;	//'FeLZ'
@@ -9,12 +14,18 @@ Standalone File Header:
  	DWORD dsize;	//decompressed size
 
 
-== FeLz32 ==
+=== Payload ===
 
 FELZ32: LZ in terms of 32-bit DWORDs
 
-Structure consists of Tag DWORDs followed by runs of zero or more literal DWORDs.
-The DWORDs for this compression format are stored in little-endian ordering.
+Structure consists of Tag DWORDs followed by runs of zero or more raw/literal DWORDs.
+* During decoding:
+** Firstly, we read/decode the Tag DWORD.
+** Then the raw DWORDs are copied to output
+** Then the matched DWORDs are copied in from the sliding window.
+** Repeat until the end of the compressed data.
+* A tag word of 0x00000000 indicates the end of the compressed data.
+* The DWORDs for this compression format are stored in little-endian ordering.
 
 Tag:
 * Bits  0..15: md, Match Distance (DWORDs)
@@ -34,6 +45,8 @@ Cases:
 * Otherwise: Reserved
 
 Distance is in terms of how many DWORDs back the match is relative to the current output position. The distance for a match may not be 0.
+
+If al=0, we are simply copying DWORDs and need not bother with unaligned reads. An encoder may be told to only use aligned reads so as to avoid the overhead of dealing with non-aligned words on some targets.
 
 Align is relative to this position, and indicates how many bytes forward the match is.
 * Distance=1 byte : md=1, al=3
