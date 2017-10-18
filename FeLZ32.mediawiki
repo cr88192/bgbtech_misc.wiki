@@ -1,3 +1,5 @@
+FeLz32 is a format intended to be relatively simple and to support high-speed encoding and decoding.
+
 == Format ==
 
 A standalone FeLz32 file consists of a file header followed by a compressed payload.
