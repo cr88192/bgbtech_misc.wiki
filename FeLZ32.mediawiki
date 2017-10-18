@@ -1,3 +1,13 @@
+== Header ==
+
+Standalone File Header:
+ 	FOURCC magic0;	//'FeLZ'
+ 	TWOCC magic1;	//'32'
+ 	BYTE ver;		//1, format version
+ 	BYTE resv;		//0, reserved
+ 	DWORD csize;	//compressed size (includes header)
+ 	DWORD dsize;	//decompressed size
+
 
 == FeLz32 ==
 
