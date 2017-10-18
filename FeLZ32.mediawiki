@@ -27,11 +27,11 @@ Structure consists of Tag DWORDs followed by runs of zero or more raw/literal DW
 * A tag word of 0x00000000 indicates the end of the compressed data.
 * The DWORDs for this compression format are stored in little-endian ordering.
 
-Tag:
-* Bits  0..15: md, Match Distance (DWORDs)
-* Bits 16..22: ml, Match Length (DWORDs)
-* Bits 23..29: rl, Raw Length (DWORDs)
-* Bits 30..31: al, Type or Align
+Tag DWORD:
+* Bits  0..15: md, Match Distance (1..65535 DWORDs)
+* Bits 16..22: ml, Match Length (1..127 DWORDs)
+* Bits 23..29: rl, Raw Length (0..127 DWORDs)
+* Bits 30..31: al, Type or Align (0..3 BYTEs)
 
 Cases:
 * ml!=0:
