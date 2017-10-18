@@ -2,6 +2,16 @@
 
 A standalone FeLz32 file consists of a file header followed by a compressed payload.
 
+Tool
+* [https://github.com/cr88192/bgbtech_misc/blob/master/mini/tst_felz0.c]
+
+Usage:
+* tst_felz0 [options*] infile outfile
+* -1 .. -9, Compression Level
+* -d, Decode
+** Default is to encode.
+* -t, Test compress input and run speed tests.
+
 
 === Header ===
 
