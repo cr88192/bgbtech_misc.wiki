@@ -35,3 +35,9 @@ Data Compression:
 *** Speed closer to Deflate, but compression closer to LZMA.
 *** Thus far mostly used in Huffman only mode (BTLZH).
 *** Conceptually, which term is used depends on whether or not AC is used.
+* [[FeLZ32]]
+** Speed oriented DWORD-based LZ77 format.
+** In my tests, gains faster speeds than LZ4 at the expense of slightly worse compression.
+** The cost to compression depends a bit on payload, generally with binary formats faring better.
+** Intended mostly for use-cases where encode/decode needs to happen quickly.
+
