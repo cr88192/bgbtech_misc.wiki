@@ -18,6 +18,14 @@ Codec Speed Examples (4GHz AMD-FX 8350):
 ** "FeLZ32 -9", encode= 34MB/s, decode= 2306MB/s (67% size)
 ** "LZ4 -9" encode= 30MB/s, decode= 1679MB/s (54% size).
 ** MemCpy: 9070 MB/s
+* Tarball of random stuff (250MB)
+** "FeLZ32 -1", encode= 422MB/s, decode= 2626MB/s (63% size)
+** "LZ4 -1", encode= 453MB/s, decode= 1608MB/s (48% size)
+** "FeLZ32 -3", encode= 178MB/s, decode= 2472MB/s (59% size)
+** "LZ4 -3", encode= 457MB/s, decode= 1613MB/s (48% size)
+** "FeLZ32 -9", encode= 76MB/s, decode= 2415MB/s (54% size)
+** "LZ4 -9", encode= 26MB/s, decode= 1928MB/s (41% size)
+** MemCpy: 3400 MB/s
 
 
 == Format ==
