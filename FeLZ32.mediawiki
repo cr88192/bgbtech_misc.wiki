@@ -1,11 +1,15 @@
 FeLz32 is a format intended to be relatively simple and to support high-speed encoding and decoding.
 
+
+== Speed Examples ==
+
 Codec Speed Examples (4GHz AMD-FX 8350):
-* Quake1 "id/pak0.pak";
+* Quake1 "id/pak0.pak" (~18 MB);
 ** "FeLZ32 -1", encode= 390MB/s, decode= 2970MB/s (82% size)
 ** "LZ4 -1" encode= 338MB/s, decode= 1312MB/s (67% size).
 ** "FeLZ32 -3", encode= 146MB/s, decode= 2748MB/s (78% size)
 ** "LZ4 -3" encode= 338MB/s, decode= 1312MB/s (67% size; no change).
+** MemCpy: 3034 MB/s
 * Quake1 "quake_sh4.elf" (541kB);
 ** "FeLZ32 -1", encode= 375MB/s, decode= 3419MB/s (74% size)
 ** "LZ4 -1" encode= 318MB/s, decode= 1540MB/s (60% size).
@@ -13,6 +17,7 @@ Codec Speed Examples (4GHz AMD-FX 8350):
 ** "LZ4 -3" encode= 320MB/s, decode= 1541MB/s (60% size; no change).
 ** "FeLZ32 -9", encode= 34MB/s, decode= 2306MB/s (67% size)
 ** "LZ4 -9" encode= 30MB/s, decode= 1679MB/s (54% size).
+** MemCpy: 9070 MB/s
 
 
 == Format ==
