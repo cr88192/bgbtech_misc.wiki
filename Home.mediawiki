@@ -25,9 +25,11 @@ BTAC Audio Codecs
 * [[BTAC1C]]
 ** Modified MS-IMA-ADPCM
 ** Generally fairly effective.
+** Adds predictive filters to allow improved audio quality.
+** Adds a joint-stereo mode to allow stereo at lower bitrates than normal ADPCM.
 
 * [[BTAC2B]]
-** Possible fancier design.
+** Possible fancier design (update: never did anything with this).
 
 Data Compression:
 * BTLZA / [[BTLZH]]
