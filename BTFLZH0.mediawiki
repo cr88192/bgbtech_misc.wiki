@@ -1,0 +1,108 @@
+BTFLZH0
+* LZ77 Style, Huffman Coded
+* Tables: T (Tag), L (Literal), D (Distance)
+* Window, 128kB to 1MB
+* Goal: Try to be reasonably fast, but still compress ok.
+
+Will resemble a mix of Deflate and LZ4.
+
+
+Bitstream:
+* Encoded in LSB First ordering.
+* Consists of a series of tag blocks:
+** 4-bits, Tag
+*** 0: End Of Stream
+*** 1: LZ Payload Data
+*** 2: Huffman Table
+** After each tag is then any associated payload data.
+
+
+=== Huffman Table ===
+
+Header:
+* 2 bits: Table ID (0/T/L/D)
+* 2 bits: Table Format
+** 0: Fixed Table
+*** Loads one of a number of predefined Huffman tables.
+*** The table is given as a 6-bit index.
+** 1: STF+Rice Coded Table (Rk=2)
+*** Consists of up to 256 symbols encoded with Rk=2
+
+STF:
+* Initial table ordering:
+** 8, 7, 9, 6,  10, 5, 11, 4,  12, 3, 13, 2,  14, 1, 15, 0,  16, 17, 18, 19
+* Symbols are swapped towards the front after each symbol is encoded.
+** j1=(j0*13)/16
+
+* 0: Represents a non-encodable symbol.
+* 1..15: correspond to a symbol length.
+* 16: Repeat last length 2..9 times.
+* 17: Repeat last length 10..41 times.
+* 18: Skip 2..9 lengths (insert zeroes).
+* 19: Skip rest of table.
+** Any remaining symbol lengths are set to zero.
+
+Tables will be set up using Canonical Huffman Codes with a maximum length of 15 (Basically the same as in Deflate).
+* Symbols will be assigned in lexicographic order, working from shorter to longer symbols.
+* The resulting bit patterns will be left-justified and transposed.
+** The MSB of the coded symbol will be in the LSB in the bitstream.
+
+Canonically, only Rice values in the range of 0..19 are allowed.
+* These symbols will similarly have a maximum code length of 8 bits.
+* Prefixes representing larger values or longer codes are reserved.
+
+
+Fixed Tables:
+* 0..7: Fixed Tables with 8 .. 1 bits.
+** The symbols within these tables will be encoded directly as N bits.
+** Table 0 will effectively be a "raw bytes" table.
+** These symbols will be effectively bit-reversed from the Canonical-Huffman case.
+* Other tables may match the behavior of the Canonical Huffman coding.
+
+
+=== LZ Payload Data ===
+
+Format:
+* Tag: Prefix for Match length and literal bytes.
+** rrrlllll
+*** r=Raw/Literal bytes.
+*** l=LZ Match Lenth.
+** Will be followed by extra bits for r and l.
+* Distance: Follows Tag
+** If distance is 0, the predicted distance is used.
+
+Raw Prefix:
+* 0/1 (0):  0..  1
+*   2 (1):  2..  3
+*   3 (2):  4..  7
+*   4 (3):  8.. 15
+*   5 (4): 16.. 31
+*   6 (5): 32.. 63
+*   7 (6): 64..127
+
+Length/Distance Prefix:
+*  0.. 7 (0):   0..  7
+*  8..11 (1):   8.. 15
+* 12..15 (2):  16.. 31
+* 16..19 (3):  32.. 63
+* 20..23 (4):  64..127
+* 24..27 (5): 128..255
+* 28..31 (6): 256..511
+* ...
+
+Length Prefixes 0..2 are special.
+* 0: Escape
+* 1: Predict Length
+* 2: Predist Length and Distance
+
+Escape Case:
+* Encodes 3 distances (Raw, Match Length, Match Dist).
+** If all 3 values are zero, this encodes an End Of Block.
+** If Match Length and Dist are Zero:
+*** Copy a run of raw bytes and then end the block.
+** If match length is 1, Interpret as a predicted match.
+** An escape match-length of 2 is reserved.
+* A tag raw prefix other than 0 is reserved.
+
+Predicted length and distances will be the prior distance.
+
