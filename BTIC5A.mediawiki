@@ -5,18 +5,24 @@ Focus will be on static images or short animations (animated textures or sprites
 
 Will internally use a color palette, but decoded frames will be assumed to use HiColor or similar. The palette may be either encoded with each I-Frame, or a static global palette may be used.
 
+It may also be used as a video codec if low complexity decoding is needed.
+
 
 Palettes will be stored as RGB555:
 * 0rrr-rrgg-gggb-bbbb
 * Nominally, color 255 will be reserved for a transparent color.
 * A default palette may also be used.
+** The MSB bit will conventionally be assumed to be an alpha bit.
+** Setting this bit for Color 255 may indicate that transparency is used.
 
 Default Palette:
 * 0..15: Traditional 16-color palette (RGBI)
-* 16..31: Inverted 16-color palette (-RGBI)
+* 16..31: Grayscale, 16 shades.
 * 32..247: 216 color palette
 * 248..254: Special Colors
 * 255: Transparent
+
+This palette may be used if no dynamic palette is used.
 
 
 Frame TLV:
@@ -30,10 +36,24 @@ Frame TLV:
 TwoCC:
 * 'IX': Image Data (I-Frame), No LZ
 * 'PX': Image Data (P-Frame), No LZ
-* 'IZ': Image Data (I-Frame), RP2 LZ
-* 'PZ': Image Data (P-Frame), RP2 LZ
 * 'HX': Optional Header
 * 'PT': Color Palette
+
+* 'Z3': Frame Encoded with RP2
+* 'Z4': Frame Encoded with LZ4
+** LZ Compressed frames will be preceded by a small 32-bit header:
+*** (23: 0): Uncompressed Size
+*** (31:24): Reserved / Zero
+** LZ may not be applied recursively.
+
+Header:
+* u16 width;	//image frame width
+* u16 height;	//image frame height
+* u16 flags;	//some control flags
+** 1: Uses simple skip rather than motion compensation.
+*** This mode does not need a second block buffer or copying in the decoder.
+
+The frame size will be internally padded up to a multiple of 4 pixels, though the width and height will represent the actual / non-padded resolution.
 
 
 === Image Data ===
@@ -48,6 +68,7 @@ Frame Data:
 **  Copy blocks repeating the last vector.
 * 111nnn01, Short Skip (Vector set to 0,0)
 **  Copy blocks while setting motion vector to zero.
+* 11111101, Reserved
 
 * nn000011 nnnnnnnn, Larger Skip / Repeat
 **  Copy larger run of blocks reusing prior vector.
@@ -76,6 +97,16 @@ P-Frame:
 * P-Frame images may use secondary LZ compression (RP2).
 * Motion compensation will be based on a relative number of blocks.
 
+
+Pixel Bits will be 1bpp, where 0=ColorA, 1=ColorB.
+
+Pixel ordering will be LSB first, with the LSB corresponding to the lower-left corner of a block in raster order:
+* 12 13 14 15
+*  8  9 10 11
+*  4  5  6  7
+*  0  1  2  3
+
+With the image nominally being in raster order at the lower-left corner.
 
 
 === RP2 ===
