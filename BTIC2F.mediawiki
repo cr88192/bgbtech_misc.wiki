@@ -1,7 +1,9 @@
 BT FastBHT Image (BTIC 2f)
 * FOURCC: 'bt2f' ?
 
-This format will be similar in concept and structure to the original T.81 JPEG format, but will make a number of design changes mostly with the intention of increasing the speed (or, reducing the computational cost) of a decoder.
+This format will be similar in concept to the original JPEG format, but will make a number of design changes mostly with the intention of increasing the speed (reducing the computational cost) of a decoder.
+* Will limit symbol lengths to 12 bits.
+* Will use lower cost transforms.
 
 
 Image TLV:
@@ -27,30 +29,34 @@ Header:
 
 The frame size will be internally padded up to a multiple of the size of a macroblock, though the width and height will represent the non-padded resolution.
 
-Colorspace:
-* 0: GDbDr
-** Y=G, U=B-G, V=R-G
-* 1: RCT
-** Y=(2G+R+B)/4, U=B-G, V=R-G
-* 2: Approx-YUV
-** Y=(8G+5R+3B)/16, U=B-Y, V=R-Y
+Note that only a fixed set of macroblock layouts will be supported with this format. This is mostly done in the name of making the decoder simpler.
 
-Macroblock Type:
-* 0: 4:2:0, YYYYUV, 16x16 pixels
-* 1: 4:4:4, YUV, 8x8 pixels
 
+=== Bitstream ===
 
 Bitstream
-* LSB first.
+* LSB first (like in Deflate).
 * Huffman symbols are 1-12 bits.
 ** Rather than 1-15 as in Deflate.
 ** This allows simplifying the table encoding some.
 ** Also allows for a single-stage lookup table to be smaller.
 
-Some lump types will use a bitstream rather than byte-oriented data.
+The use of a 12-bit lookup allows the decoder table for Huffman symbols to be 8K, with two 8K tables being able to more easily fit in cache while still being reasonably effective for entropy coding.
+
+
+Several lump types will use a bitstream rather than byte-oriented data.
 
 
 === Colorspace ===
+
+Colorspace:
+* 0: GDbDr
+** Y=G, U=B-G, V=R-G
+* 1: RCT
+** Y=(2G+R+B)/4, U=B-G, V=R-G
+* 2: Approx YUV
+** Y=(8G+5R+3B)/16, U=B-Y, V=R-Y
+
 
 The primary colorspace will be GDbDr, which will be defined as:
 * Y=G, U=B-G, V=R-G
@@ -69,7 +75,12 @@ The Approx-YUV space will function as an approximation of a more traditional YUV
 
 Values in the Y plane will thus nominally range between 0 and 255, whereas values in the U and V planes will be -256 to 256. Though, the actual range used by an encoder may be less than this.
 
+The U and V values will be stored without scaling or a DC bias.
+
+
 This format will not require value-range clamping on the decoder, thus it will be the encoder's responsibility to make sure that decoded values do not overflow. Whether overflowed values wrap or saturate will be undefined.
+
+Possible: Use of range clamping may depend on colorspace.
 
 
 === Quantization Tables ===
@@ -104,8 +115,9 @@ Huffman tables will encode a series of lengths, but the tables will not be entro
 
 Table contents will be encoded via 4 bit codes:
 * 0: Non-encoded symbol
-* 1..D: Symbol Length, 1..13 bits.
-** Length 13: Reserved for now.
+* 1..C: Symbol Length, 1..12 bits.
+* D: Reserved for longer symbol lengths (2 bits follow):
+** Followed by a 2-bit suffix (encoding lengths of 0..2=13..15 bits)
 * E: 3..18 zeroes (4 bits follow).
 * F: Escaped Run, 2 bit code follows:
 ** 0: 19..82 zeroes (6 bits follow).
@@ -127,6 +139,11 @@ Symbols will be effectively transposed in the bitstream, such that the high-orde
 
 
 === Macroblock ===
+
+
+Macroblock Type (Main Header):
+* 0: 4:2:0, YYYYUV, 16x16 pixels (BHT)
+* 1: 4:4:4, YUV, 8x8 pixels (BHT)
 
 
 A macroblock will be the basic unit of image compression.
@@ -185,15 +202,23 @@ The horizontal transform will be on the side facing the image pixel data, with t
 The transform will work by being applied to pairs of values, which will map (A, B) to (A+B, (A+B)/2-B).
 
 Mapping (I0..I7) to (O0..O7):
-*	A0=I0+I1	O4=(A0>>1)-I1
-*	A1=I2+I3	O5=(A1>>1)-I3
-*	A2=I4+I5	O6=(A2>>1)-I5	
-*	A3=I6+I7	O7=(A3>>1)-I7
-*	B0=A0+A1	O2=(B0>>1)-A1
-*	B1=A2+A3	O3=(B1>>1)-A3
-*	O0=B0+B1	O1=(C0>>1)-B1
+*	A0=I0+I1,	O4=(A0>>1)-I1
+*	A1=I2+I3,	O5=(A1>>1)-I3
+*	A2=I4+I5,	O6=(A2>>1)-I5	
+*	A3=I6+I7,	O7=(A3>>1)-I7
+*	B0=A0+A1,	O2=(B0>>1)-A1
+*	B1=A2+A3,	O3=(B1>>1)-A3
+*	O0=B0+B1,	O1=(C0>>1)-B1
 
-Decoding will reverse this mapping and rebuild the original series of values.
+Decoding will inverse this mapping and rebuild the original series of values, mapping (C, D) to (C-(C/2-D), C/2-D).
 
-This transform is more used because it is fast than because it is good.
+Where, substituting the forward transform into the inverse:
+* ((A+B)-((A+B)/2-((A+B)/2-B)), (A+B)/2-((A+B)/2-B)) =>
+* ((A+B)-(A+B)/2+(A+B)/2-B), (A+B)/2-(A+B)/2+B) =>
+* ((A+B)-B, B) =>
+* (A, B)
+
+This transform is mostly used because it is fast.
+
+Note that the block transform will not contain an implicit DC bias.
 
