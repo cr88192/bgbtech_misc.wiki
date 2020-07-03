@@ -81,6 +81,8 @@ These will consist of a tag byte followed by the table data:
 * Y (1): Quantization Table for Y.
 * UV(2): Quantization Table for UV.
 
+Each quantization table will consist of 64 bytes which will represent scale factors for each coefficient. These will be in the same order as those used in the block transform.
+
 
 === Packed Huffman Tables ===
 
@@ -172,9 +174,10 @@ Prefix, Extra Bits, Value/Range:
 For encoding coefficient values, the sign will be folded into the LSB, and thus the unsigned sequence (0, 1, 2, 3, 4, 5, 6, 7, ...) will map to the signed sequence (0, -1, 1, -2, 2, -3, 3, -4, ...).
 
 
-=== Transform ===
+=== Block Haar Transform ===
 
-The transform used will be referred to as Block Haar.
+The transform used will be referred to as the Block Haar Transform.
+This is essentially a block oriented version of a Haar Wavelet.
 
 The 2D transform will be composed of layering horizontal and vertical transforms.
 The horizontal transform will be on the side facing the image pixel data, with the vertical transform on the interior (coefficient) side.
