@@ -60,11 +60,10 @@ The RCT and Approx-YUV spaces may also be used. These may offer slightly better 
 
 RCT:
 * Y=(2G+R+B)/4, U=B-G, V=R-G
-* G=Y-(U+V)/2, R=G+V, B=G+U
+* G=Y-(U+V)/4, R=G+V, B=G+U
 
 The Approx-YUV space will function as an approximation of a more traditional YUV variant.
 * Y=(8G+5R+3B)/16, U=B-Y, V=R-Y
-Thus:
 * R=Y+V, B=Y+U, G=(8Y-5V-3U)/8
 
 
