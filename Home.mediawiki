@@ -21,6 +21,17 @@ BTIC1x Family Codecs:
 *** In some cases may also achieve high enough throughput to encode 4K in faster than real time (multithread).
 ** General effects on Q/bpp have yet to be determined.
 
+* [[BTIC5A]]
+** Experimental "extra lightweight" codec (byte-based).
+** Conceptually Similar in premise to MS-CRAM, but gets better compression.
+** Uses a dynamic index-color palette.
+
+* [[BTIC5B]]
+** Intended to improve quality over BTIC5A, while still being fairly lightweight.
+** Still uses a byte-oriented design, but switches over to using a pattern table and differential endpoints.
+** Intent is to be usable for video playback on a 50MHz BJX2 core or similar.
+*** This was a problem for 1H and 4B, which were a bit heavyweight for this.
+
 BTAC Audio Codecs
 * [[BTAC1C]]
 ** Modified MS-IMA-ADPCM
