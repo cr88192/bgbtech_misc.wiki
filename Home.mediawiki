@@ -24,7 +24,7 @@ BTIC1x Family Codecs:
 ** Experimental "extra lightweight" codec (byte-based).
 ** Conceptually Similar in premise to MS-CRAM, but gets better compression.
 ** Uses a dynamic index-color palette.
-** Optional LZ post-compressor stage.
+** Optional LZ post-compressor stage (RP2).
 
 * [[BTIC5B]]
 ** Intended to improve quality over BTIC5A, while still being fairly lightweight.
@@ -33,7 +33,7 @@ BTIC1x Family Codecs:
 ** Intent is to be usable for video playback on a 50MHz BJX2 core or similar.
 *** This was a problem for 1H and 4B, which were a bit heavyweight for this.
 *** Single-threaded decode speeds on my PC can reach into Gpx/s territory.
-** Optional LZ post-compressor stage.
+** Optional LZ post-compressor stage (RP2 or ULZ).
 
 BTAC Audio Codecs
 * [[BTAC1C]]
