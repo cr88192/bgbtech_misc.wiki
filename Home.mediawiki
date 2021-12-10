@@ -55,4 +55,9 @@ Data Compression:
 ** In my tests, gains faster speeds than LZ4 at the expense of slightly worse compression.
 ** The cost to compression depends a bit on payload, generally with binary formats faring better.
 ** Intended mostly for use-cases where encode/decode needs to happen quickly.
-
+* [[BtRP2]]
+** RP2 is a simple Byte-Oriented LZ77 format.
+** It is able to (typically) get slightly better compression at similar decode speeds if compared with LZ4.
+* [[TKuLZ]]
+** Intended to be simpler and faster than BTLZH.
+** It limits symbols to 12 bits, which is good for speed at a slight cost to compression.
