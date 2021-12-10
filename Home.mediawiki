@@ -19,18 +19,21 @@ BTIC1x Family Codecs:
 ** This reduces per-block overhead, allowing for higher speeds than BTIC1H.
 *** May achieve speeds high enough for 4K decoding in a single CPU thread on a modern CPU.
 *** In some cases may also achieve high enough throughput to encode 4K in faster than real time (multithread).
-** General effects on Q/bpp have yet to be determined.
 
 * [[BTIC5A]]
 ** Experimental "extra lightweight" codec (byte-based).
 ** Conceptually Similar in premise to MS-CRAM, but gets better compression.
 ** Uses a dynamic index-color palette.
+** Optional LZ post-compressor stage.
 
 * [[BTIC5B]]
 ** Intended to improve quality over BTIC5A, while still being fairly lightweight.
+*** Replaces the palette with differential encodings within the RGB555 space.
 ** Still uses a byte-oriented design, but switches over to using a pattern table and differential endpoints.
 ** Intent is to be usable for video playback on a 50MHz BJX2 core or similar.
 *** This was a problem for 1H and 4B, which were a bit heavyweight for this.
+*** Single-threaded decode speeds on my PC can reach into Gpx/s territory.
+** Optional LZ post-compressor stage.
 
 BTAC Audio Codecs
 * [[BTAC1C]]
